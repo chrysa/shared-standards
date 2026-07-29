@@ -1,0 +1,124 @@
+---
+# Reusable API integration-test workflow (chrysa ecosystem) — Postman/newman.
+#
+# Purpose:
+#   Run a repo's committed Postman collection against a running API as a blocking
+#   PR gate. Enforces the standard "every HTTP API ships a CI-run Postman
+#   collection with tests" (STANDARDS.chrysa.md).
+#
+# How it works:
+#   1. The API is started (compose target or a caller-provided command).
+#   2. newman runs the collection; each request asserts status/schema/invariants.
+#   3. A JUnit report is uploaded; a red run blocks the merge.
+#
+# Open-format note:
+#   The collection is portable JSON (Postman v2.1). A Bruno collection is an
+#   accepted equivalent — set runner: bru to use the Bruno CLI instead of newman.
+#
+# Usage from a repo (.github/workflows/ci.yml):
+#   jobs:
+#     api-tests:
+#       uses: chrysa/shared-standards/.github/workflows/api-postman-tests.yml@main
+#       with:
+#         collection: tests/postman/collection.json
+#         environment: tests/postman/ci.postman_environment.json
+#         start-command: "docker compose up -d --wait api"
+#         base-url: "http://localhost:8000"
+
+name: API Tests (reusable)
+
+on:
+    workflow_call:
+        inputs:
+            collection:
+                description: "Path to the Postman collection (v2.1 JSON)"
+                required: false
+                type: string
+                default: "tests/postman/collection.json"
+            environment:
+                description: "Path to a Postman environment file (no secrets)"
+                required: false
+                type: string
+                default: ""
+            base-url:
+                description: "Base URL the collection targets once the API is up"
+                required: false
+                type: string
+                default: "http://localhost:8000"
+            start-command:
+                description: "Command that boots the API and returns when ready"
+                required: false
+                type: string
+                default: "docker compose up -d --wait api"
+            runner:
+                description: "newman (Postman) or bru (Bruno)"
+                required: false
+                type: string
+                default: newman
+            node-version:
+                description: Node.js version for the CLI runner
+                required: false
+                type: string
+                default: "22"
+
+permissions:
+    contents: read
+
+jobs:
+    api-tests:
+        name: API — ${{ inputs.runner }}
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ inputs.node-version }}
+
+            - name: Fail if the collection is missing
+              run: |
+                  test -f "${{ inputs.collection }}" || {
+                    echo "::error::API repo without ${{ inputs.collection }} — every HTTP API must ship a Postman collection (STANDARDS.chrysa.md)."
+                    exit 1
+                  }
+
+            - name: Start the API
+              run: ${{ inputs.start-command }}
+
+            - name: Wait for the API to answer
+              run: |
+                  for i in $(seq 1 30); do
+                    curl -sf "${{ inputs.base-url }}/healthcheck" >/dev/null 2>&1 && exit 0
+                    curl -sf "${{ inputs.base-url }}" >/dev/null 2>&1 && exit 0
+                    sleep 2
+                  done
+                  echo "::error::API did not become ready at ${{ inputs.base-url }}"
+                  exit 1
+
+            - name: Run the collection (newman)
+              if: inputs.runner == 'newman'
+              run: |
+                  ENV_ARG=""
+                  [ -n "${{ inputs.environment }}" ] && ENV_ARG="--environment ${{ inputs.environment }}"
+                  npx --yes newman run "${{ inputs.collection }}" \
+                    $ENV_ARG \
+                    --env-var "base_url=${{ inputs.base-url }}" \
+                    --reporters cli,junit \
+                    --reporter-junit-export newman-results.xml
+
+            - name: Run the collection (Bruno)
+              if: inputs.runner == 'bru'
+              run: |
+                  npx --yes @usebruno/cli run "${{ inputs.collection }}" \
+                    --env ci \
+                    --reporter-junit newman-results.xml
+
+            - name: Upload results
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: api-test-results-${{ github.run_id }}
+                  path: newman-results.xml
+                  retention-days: 7

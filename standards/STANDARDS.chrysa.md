@@ -298,6 +298,7 @@ Every repo carries a `runtime:` field in `repos.yml`, machine-checked by `audit-
 - `contract-testing` — library contract / breaking-change tests (@chrysa/* releases)
 - `agent-patterns` — LangGraph + PydanticAI + Claude API (building agents)
 - `ui-ux` — UX/UI/ergonomics + WCAG 2.1 AA + dark mode + i18n (human-facing surfaces)
+- `api-postman-testing` — Postman/newman collection + pm.test + CI gate (HTTP APIs)
 
 ## Error handling pattern (all automations)
 
