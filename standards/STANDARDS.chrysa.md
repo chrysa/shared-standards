@@ -76,6 +76,16 @@ local `CLAUDE.md`; this file is the shared baseline imported by it.
   self-describing: intention-revealing names over comments, semantic HTML elements
   (`<nav>`, `<button>`, `<main>`, `<header>`…) never a `<div>` wired as a control, and
   ARIA used only to fill gaps native semantics cannot express.
+- **Every HTTP API ships a committed, CI-run Postman collection with tests.** Any repo
+  exposing an HTTP API carries a Postman collection (v2.1 JSON export, versioned under
+  `tests/postman/`) covering **every endpoint**; each request holds assertions (`pm.test`)
+  on status code, response schema and the key business invariants — a request without a
+  test is incomplete. The collection runs **headless in CI** via `newman`
+  (`make api-test` → `newman run …`), is a **blocking gate** (green required), and stays in
+  sync with the OpenAPI spec: a new or changed endpoint without a matching collection entry
+  fails review. The export is **open, portable JSON** (satisfies data-portability); the
+  open-source **Bruno** format is an accepted equivalent (vendor-independence). Environment
+  files hold **no secrets** — variables are injected at runtime, never committed.
 - **URL-addressable frontend navigation — mandatory.** Every navigable view/route/tab/
   detail is a **real, semantic URL** (`/projects/42/settings`, not `/#` or a modal with no
   address). Navigating **must change the URL** via the router (History API `pushState`), so:
