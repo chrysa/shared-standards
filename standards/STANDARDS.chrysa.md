@@ -86,6 +86,16 @@ local `CLAUDE.md`; this file is the shared baseline imported by it.
   fails review. The export is **open, portable JSON** (satisfies data-portability); the
   open-source **Bruno** format is an accepted equivalent (vendor-independence). Environment
   files hold **no secrets** — variables are injected at runtime, never committed.
+- **Contract-first API↔frontend flow.** The OpenAPI spec is **generated from the API
+  code** (never hand-written); the Postman collection is **generated from the spec** with
+  Portman (never hand-edited — business invariants live in its config, not in the output);
+  the frontend's integration tests run against a **mock served from that spec** (Prism).
+  Two hard rules make the mock trustworthy: **every response in the spec carries an
+  `example`** (a mock without examples proves nothing), and **those same examples are
+  validated against the real backend in CI** (`schemathesis`/`newman`). A green mock proves
+  contract conformance, not backend behaviour — **at least one e2e path still hits the real
+  backend**. Pipeline: modify API → `make openapi` → `make postman` → `make mock` →
+  frontend integration tests. See the `api-postman-testing` skill.
 - **URL-addressable frontend navigation — mandatory.** Every navigable view/route/tab/
   detail is a **real, semantic URL** (`/projects/42/settings`, not `/#` or a modal with no
   address). Navigating **must change the URL** via the router (History API `pushState`), so:

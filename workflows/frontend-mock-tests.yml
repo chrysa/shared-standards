@@ -1,0 +1,110 @@
+---
+# Reusable frontend-vs-mock workflow (chrysa ecosystem) — Prism from OpenAPI.
+#
+# Purpose:
+#   Run the frontend's integration tests against a mock API served from the
+#   OpenAPI spec, so the frontend is verified against the contract without booting
+#   the real backend. Enforces the contract-first flow in STANDARDS.chrysa.md.
+#
+# Why Prism (not a Postman mock):
+#   The OpenAPI spec is the single source of truth (generated from the API code).
+#   Prism mocks it directly — zero conversion, the mock cannot drift from the spec.
+#   The mock is only trustworthy because the same spec examples are validated
+#   against the real backend elsewhere in CI (schemathesis/newman gate).
+#
+# Usage from the frontend repo (.github/workflows/ci.yml):
+#   jobs:
+#     frontend-vs-mock:
+#       uses: chrysa/shared-standards/.github/workflows/frontend-mock-tests.yml@main
+#       with:
+#         openapi: openapi.json
+#         test-command: "npm run test:integration"
+#         base-url-env: VITE_API_BASE_URL
+
+name: Frontend vs Mock (reusable)
+
+on:
+    workflow_call:
+        inputs:
+            openapi:
+                description: "Path to the OpenAPI spec (source of truth, generated from code)"
+                required: false
+                type: string
+                default: "openapi.json"
+            mock-port:
+                description: "Port Prism serves the mock on"
+                required: false
+                type: string
+                default: "4010"
+            test-command:
+                description: "Command that runs the frontend integration tests"
+                required: true
+                type: string
+            base-url-env:
+                description: "Env var the frontend reads for the API base URL"
+                required: false
+                type: string
+                default: "VITE_API_BASE_URL"
+            install-command:
+                description: "Command to install frontend dependencies"
+                required: false
+                type: string
+                default: "npm ci"
+            node-version:
+                description: Node.js version
+                required: false
+                type: string
+                default: "22"
+
+permissions:
+    contents: read
+
+jobs:
+    frontend-vs-mock:
+        name: Frontend vs Mock (Prism)
+        runs-on: ubuntu-latest
+
+        steps:
+            - uses: actions/checkout@v6
+
+            - name: Set up Node.js
+              uses: actions/setup-node@v4
+              with:
+                  node-version: ${{ inputs.node-version }}
+
+            - name: Fail if the OpenAPI spec is missing
+              run: |
+                  test -f "${{ inputs.openapi }}" || {
+                    echo "::error::No ${{ inputs.openapi }} — the spec is generated from the API code (make openapi) and is the mock source (STANDARDS.chrysa.md)."
+                    exit 1
+                  }
+
+            - name: Install dependencies
+              run: ${{ inputs.install-command }}
+
+            - name: Start the mock (Prism)
+              run: |
+                  npx --yes @stoplight/prism-cli mock "${{ inputs.openapi }}" \
+                    -p "${{ inputs.mock-port }}" > prism.log 2>&1 &
+                  echo "PRISM_PID=$!" >> "$GITHUB_ENV"
+
+            - name: Wait for the mock to answer
+              run: |
+                  for i in $(seq 1 30); do
+                    curl -sf "http://localhost:${{ inputs.mock-port }}" >/dev/null 2>&1 && exit 0
+                    sleep 1
+                  done
+                  echo "::error::Prism mock did not become ready"; cat prism.log; exit 1
+
+            - name: Run frontend integration tests against the mock
+              run: |
+                  export ${{ inputs.base-url-env }}="http://localhost:${{ inputs.mock-port }}"
+                  ${{ inputs.test-command }}
+
+            - name: Upload mock log
+              if: always()
+              uses: actions/upload-artifact@v7
+              with:
+                  name: prism-log-${{ github.run_id }}
+                  path: prism.log
+                  retention-days: 7

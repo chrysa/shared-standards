@@ -100,6 +100,68 @@ the spec without a matching collection item is a review failure. Where possible,
 diff the spec's path set against the collection's request set in CI and fail on
 drift.
 
+## Contract-first pipeline (API ↔ frontend)
+The OpenAPI spec is the single source of truth. Never hand-write the spec, never
+hand-edit the collection. One direction only:
+
+```
+modify API code → make openapi → make postman → make mock → frontend integration tests
+       │              │               │              │                    │
+   the code     generated spec    Portman        Prism mock       tests hit the mock,
+   is truth    (never by hand)   (from spec)    (from spec)        not the real backend
+```
+
+### Make targets
+```makefile
+openapi: ## Generate the OpenAPI spec FROM the code (never hand-write it)
+	@python manage.py spectacular --file openapi.json   # DRF: drf-spectacular
+	# FastAPI: python -c "import json,app; print(json.dumps(app.app.openapi()))" > openapi.json
+
+postman: openapi ## Generate the Postman collection FROM the spec (Portman, not by hand)
+	@npx --yes @apideck/portman -l openapi.json -o tests/postman/collection.json \
+		--postmanConfigFile tests/postman/portman-config.json
+
+mock: openapi ## Serve a mock of the API straight from the spec (Prism)
+	@npx --yes @stoplight/prism-cli mock openapi.json -p 4010
+```
+
+**Portman, not `openapi-to-postmanv2`** — Portman injects `pm.test` assertions
+(status, schema, business invariants) from the spec + its config. The business
+invariants live in `tests/postman/portman-config.json`, never edited into the
+generated collection output (which is overwritten on every `make postman`).
+
+**Prism, not Postman's hosted mock** — Postman Mock Server is hosted/proprietary
+and needs a cloud key (violates vendor/GAFAM-independence + no-secrets). Prism
+mocks the OpenAPI spec locally with zero conversion, so there is no collection→mock
+drift. (Mockoon CLI is the fallback if a Postman-collection-driven mock is ever
+required — it imports the v2.1 export and runs local; but prefer Prism from spec.)
+
+### Two hard rules — a mock that lies is worse than no mock
+1. **Every response in the spec carries an `example`.** Prism serves examples; a
+   spec whose responses have no example produces a mock that proves nothing.
+2. **Those same examples are validated against the real backend in CI**
+   (`schemathesis run openapi.json --base-url …`, or the newman `api-test` gate).
+   Otherwise the spec and the backend drift and the frontend tests pass against a
+   fiction.
+
+### Boundary — what a green mock does and does not prove
+A green frontend run against the mock proves **contract conformance** (shapes,
+status codes, field names line up) — it does **not** prove backend *behaviour*.
+Keep **at least one real e2e path** that hits the started backend (the `api-test`
+newman gate covers this). Mock = fast, wide, contract-level; e2e = slow, narrow,
+behaviour-level. You need both.
+
+### CI wiring (frontend side)
+```yaml
+jobs:
+  frontend-mock-tests:
+    uses: chrysa/shared-standards/.github/workflows/frontend-mock-tests.yml@main
+    with:
+      openapi: openapi.json
+      test-command: "npm run test:integration"
+      base-url-env: "VITE_API_BASE_URL"   # Prism URL injected into this env var
+```
+
 ## Forbidden
 - ❌ Secrets in the environment file or committed anywhere in `tests/postman/`.
 - ❌ Hardcoded `localhost`/ids inside requests — use `{{base_url}}` / captured vars.
