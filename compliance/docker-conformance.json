@@ -8,16 +8,16 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×1",
       "repo": "ai-aggregator",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×4",
       "repo": "audit-platform",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "host/device/cloud/editor bound",
@@ -32,10 +32,10 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×1",
       "repo": "cdn-explorer",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "lib — tests run in container",
@@ -44,10 +44,10 @@
       "verdict": "PASS"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×4",
       "repo": "chrysa-portfolio-viz",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "no executable runtime",
@@ -74,7 +74,7 @@
       "verdict": "WARN"
     },
     {
-      "detail": "runs in container; §6 gaps: docker-up docker-down",
+      "detail": "runs in container; §6 gaps: docker-up docker-down host-install×1",
       "repo": "D-D",
       "runtime": "container",
       "verdict": "WARN"
@@ -98,10 +98,10 @@
       "verdict": "PASS"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×2",
       "repo": "discordium",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "host/device/cloud/editor bound",
@@ -116,10 +116,10 @@
       "verdict": "PASS"
     },
     {
-      "detail": "lib — no docker-test / Dockerfile.test (tests would run on host)",
+      "detail": "lib — tests run in container",
       "repo": "django-autoload",
       "runtime": "exempt:lib",
-      "verdict": "WARN"
+      "verdict": "PASS"
     },
     {
       "detail": "lib — tests run in container",
@@ -146,10 +146,10 @@
       "verdict": "PASS"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×2",
       "repo": "doc-gen",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "no executable runtime",
@@ -188,7 +188,7 @@
       "verdict": "PASS"
     },
     {
-      "detail": "runs in container; §6 gaps: compose docker-up docker-down",
+      "detail": "runs in container; §6 gaps: compose docker-up docker-down host-install×1",
       "repo": "feedback-gateway",
       "runtime": "container",
       "verdict": "WARN"
@@ -248,10 +248,10 @@
       "verdict": "WARN"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×1",
       "repo": "link-reader-bot",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "no executable runtime",
@@ -260,25 +260,13 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×2",
       "repo": "mirrador",
-      "runtime": "container",
-      "verdict": "PASS"
-    },
-    {
-      "detail": "runs in container; §6 gaps: docker-up docker-down",
-      "repo": "my-resume",
       "runtime": "container",
       "verdict": "WARN"
     },
     {
-      "detail": "no executable runtime",
-      "repo": "orchestrator",
-      "runtime": "exempt:config",
-      "verdict": "EXEMPT"
-    },
-    {
-      "detail": "runs in container; §6 gaps: docker-up docker-down",
+      "detail": "runs in container; §6 gaps: docker-up docker-down host-install×2",
       "repo": "PO-GO-DEX",
       "runtime": "container",
       "verdict": "WARN"
@@ -308,7 +296,7 @@
       "verdict": "PENDING"
     },
     {
-      "detail": "runs in container; §6 gaps: docker-up docker-down",
+      "detail": "runs in container; §6 gaps: docker-up docker-down host-install×1",
       "repo": "satisfactory-factory-manager",
       "runtime": "container",
       "verdict": "WARN"
@@ -326,10 +314,10 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "container runtime complete",
+      "detail": "runs in container; §6 gaps: host-install×2",
       "repo": "sport-intelligence-hub",
       "runtime": "container",
-      "verdict": "PASS"
+      "verdict": "WARN"
     },
     {
       "detail": "container runtime complete",
@@ -344,10 +332,10 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "not checked out locally",
+      "detail": "host/device/cloud/editor bound",
       "repo": "workstation-os",
       "runtime": "exempt:native",
-      "verdict": "ABSENT"
+      "verdict": "EXEMPT"
     },
     {
       "detail": "host/device/cloud/editor bound",
@@ -374,18 +362,18 @@
       "verdict": "EXEMPT"
     },
     {
-      "detail": "runs in container; §6 gaps: docker-up docker-down",
+      "detail": "runs in container; §6 gaps: docker-up docker-down host-install×1",
       "repo": "wsmqtt-monitor",
       "runtime": "container",
       "verdict": "WARN"
     }
   ],
   "summary": {
-    "absent": 1,
+    "absent": 0,
     "exempt": 21,
     "fail": 0,
-    "pass": 27,
+    "pass": 19,
     "pending": 1,
-    "warn": 13
+    "warn": 20
   }
 }

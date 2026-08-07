@@ -23,6 +23,12 @@
             "name": "verifiable-thresholds",
             "timeout": 10000,
             "type": "command"
+          },
+          {
+            "command": "sh -c 'f=\"$CLAUDE_PROJECT_DIR/.claude/hooks/docker-isolation-check.cjs\"; [ ! -f \"$f\" ] || node \"$f\"'",
+            "name": "docker-isolation-check",
+            "timeout": 10000,
+            "type": "command"
           }
         ],
         "matcher": "Write|Edit|MultiEdit"

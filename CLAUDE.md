@@ -92,6 +92,7 @@ make lint     # Run pre-commit on all files
 | circuit-breaker.cjs | PreToolUse (API calls) | Prevent repeated failing API calls |
 | frustration-detection.cjs | UserPromptSubmit | Inject context on frustrating prompts |
 | verifiable-thresholds.cjs | PostToolUse (file writes) | Warn on quality threshold violations |
+| docker-isolation-check.cjs | PostToolUse (Makefile writes) · CI `--ci` | Warn on host-install / in-repo venv (deps-in-container rule) |
 | memory-consolidation.cjs | CLI | Consolidate and compress memory files |
 | model-debt-inventory.cjs | CLI | Audit model-specific tagged rules |
 

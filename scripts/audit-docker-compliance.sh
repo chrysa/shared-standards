@@ -57,6 +57,17 @@ has_healthcheck() {
     find "$1" "${PRUNE[@]}" -type f \( -iname 'docker-compose*.y*ml' -o -iname 'compose*.y*ml' \) \
         -exec grep -qiE '^[[:space:]]*healthcheck:' {} + 2>/dev/null
 }
+# Count host-install / in-repo-venv Makefile violations via the shared detector
+# (.claude/hooks/docker-isolation-check.cjs --ci) so detection lives in ONE place.
+# Silent no-op when node is unavailable (best-effort, like the write-time hook).
+DOCKER_ISO_HOOK="$STD_ROOT/.claude/hooks/docker-isolation-check.cjs"
+host_install_count() {  # host_install_count <repo> -> prints violation count
+    if ! command -v node >/dev/null 2>&1 || [[ ! -f "$DOCKER_ISO_HOOK" ]]; then
+        echo 0; return
+    fi
+    node "$DOCKER_ISO_HOOK" --ci "$1" 2>&1 \
+        | grep -cE ': (host-install|venv-in-repo) —' || true
+}
 
 # ── audit a single repo ──────────────────────────────────────────────────────────
 # Globals set: V_STATUS (PASS|WARN|FAIL|EXEMPT|PENDING|ABSENT), V_DETAIL
@@ -81,6 +92,8 @@ audit_one() {
             has_make_target "$repo" docker-up   || gaps+=("docker-up")
             has_make_target "$repo" docker-down || gaps+=("docker-down")
             has_make_target "$repo" docker-test || gaps+=("docker-test")
+            local hi; hi=$(host_install_count "$repo")
+            [[ "$hi" -gt 0 ]] && gaps+=("host-install×$hi")
             if [[ ${#gaps[@]} -eq 0 ]]; then
                 V_STATUS="PASS"; V_DETAIL="container runtime complete"
             else
