@@ -22,6 +22,7 @@ domains:
   testing: Testing
 rules:
   A cache is a correctness contract, not a sprinkle of speed: code-quality
+  "A game engine stays behind the domain — the simulation core is engine-free": architecture
   "A compose file is minimal \u2014 declare only what the stack needs, default the rest": containers
   "A floating assistant where it earns its place \u2014 never as decoration": product
   A game is DRM-free and fully playable solo offline: product

@@ -446,6 +446,19 @@ That record deliberately names products; where it and this canon disagree, **thi
   a standard library or a framework already publishes the constant/enum for a protocol value
   (HTTP methods, MIME types, headers, signal numbers, exit codes), import it — never retype the
   literal. A magic number the reader has to look up is a defect, not a shortcut.
+- **A game engine stays behind the domain — the simulation core is engine-free.** In a
+  Unity/C# game, the simulation and its rules live in a pure-C# assembly with **no
+  `using UnityEngine`**, unit-tested headless; the engine-facing code (rendering, input,
+  editor tooling) sits in separate assembly definitions that depend inward on the domain,
+  never the reverse. The boundary is the assembly (`.asmdef`), not a folder convention, and
+  it is machine-checked by the assembly reference graph. The simulation tick is deterministic
+  and framerate-independent — no `Time.deltaTime`, `Random`, or wall-clock inside the domain;
+  the presentation layer feeds a fixed timestep. Serialized Unity state is exposed through
+  `[SerializeField] private` with typed accessors, never raw `public` fields, and per-frame
+  `Update` paths allocate nothing and cache their lookups (no `GameObject.Find`/`Camera.main`
+  in the hot loop). C# naming follows the platform: types/methods `PascalCase`, interfaces
+  `IPascalCase`, private fields `_camelCase`; enforced by `.editorconfig` Roslyn analyzers.
+  Detail: annexe `ARCHITECTURE-DDD.md` (Python & C#/.NET structure).
 - **No code duplication — the second occurrence is an extraction order.** Copy-pasting a
   function, a fixture, a type, a config block, or a workflow step across files or repos is
   forbidden. The rule is mechanical: the **first** occurrence is code, the **second** is a
