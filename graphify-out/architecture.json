@@ -1,0 +1,191 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "shared-standards \u2014 module map",
+    "quality_profile": "standard",
+    "viewBox": [
+      776,
+      720
+    ],
+    "views": [
+      {
+        "id": "modules",
+        "label": "Modules",
+        "focus": [
+          "d_scripts",
+          "d_docs",
+          "d_templates",
+          "d_claude",
+          "d_console",
+          "d_standards"
+        ],
+        "note": "Top source directories sized by graph node count; edges are cross-module references."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "d_scripts",
+      "type": "backend",
+      "label": "scripts",
+      "sublabel": "783 nodes",
+      "pos": [
+        40,
+        60
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_docs",
+      "type": "backend",
+      "label": "docs",
+      "sublabel": "776 nodes",
+      "pos": [
+        272,
+        60
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_templates",
+      "type": "backend",
+      "label": "templates",
+      "sublabel": "742 nodes",
+      "pos": [
+        504,
+        60
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_claude",
+      "type": "backend",
+      "label": ".claude",
+      "sublabel": "617 nodes",
+      "pos": [
+        40,
+        210
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_console",
+      "type": "backend",
+      "label": "console",
+      "sublabel": "495 nodes",
+      "pos": [
+        272,
+        210
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_standards",
+      "type": "backend",
+      "label": "standards",
+      "sublabel": "456 nodes",
+      "pos": [
+        504,
+        210
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_compliance",
+      "type": "backend",
+      "label": "compliance",
+      "sublabel": "372 nodes",
+      "pos": [
+        40,
+        360
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_root",
+      "type": "backend",
+      "label": "(root)",
+      "sublabel": "223 nodes",
+      "pos": [
+        272,
+        360
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_superpowers",
+      "type": "backend",
+      "label": ".superpowers",
+      "sublabel": "131 nodes",
+      "pos": [
+        504,
+        360
+      ],
+      "size": [
+        156,
+        64
+      ]
+    },
+    {
+      "id": "d_tests",
+      "type": "external",
+      "label": "tests",
+      "sublabel": "130 nodes",
+      "pos": [
+        40,
+        510
+      ],
+      "size": [
+        156,
+        64
+      ]
+    }
+  ],
+  "connections": [],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Auto-generated",
+      "items": [
+        "Derived from graphify graph.json",
+        "4928 nodes \u00b7 6680 edges"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Top cross-module links",
+      "items": [
+        "tests \u2194 scripts (44)",
+        "console \u2194 (root) (28)",
+        "templates \u2194 (root) (7)",
+        "scripts \u2194 (root) (6)",
+        "tests \u2194 templates (3)"
+      ]
+    }
+  ]
+}
