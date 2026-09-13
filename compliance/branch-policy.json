@@ -1,608 +1,689 @@
 {
-  "audited": 67,
+  "audited": 76,
   "repos": [
     {
-      "repo": "agent-config",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "agent-config"
     },
     {
-      "repo": "ai-aggregator",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "ai-aggregator"
     },
     {
-      "repo": "audit-platform",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "audit-platform"
     },
     {
-      "repo": "automations",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "automations"
     },
     {
-      "repo": "catalog",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "catalog"
     },
     {
-      "repo": "cdn-explorer",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "cdn-explorer"
     },
     {
-      "repo": "chrysa-claude-template",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "chrysa-claude-template"
     },
     {
-      "repo": "chrysa-lib",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "chrysa-lib"
     },
     {
-      "repo": "chrysa-portfolio-viz",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "chrysa-portfolio-viz"
     },
     {
-      "repo": "chrysa-skills",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "chrysa-skills"
     },
     {
-      "repo": "claude-config",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "claude-config"
     },
     {
-      "repo": "coach",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "clean-video-experience"
     },
     {
-      "repo": "container-webview",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "coach"
     },
     {
-      "repo": "D-D",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "container-webview"
     },
     {
-      "repo": "debian-guardian",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "content-organizer"
     },
     {
-      "repo": "dev-nexus",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "D-D"
     },
     {
-      "repo": "devtool",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "daedalus-document-factory"
     },
     {
-      "repo": "discord-bot-back",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "debian-guardian"
     },
     {
-      "repo": "discordium",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "dev-kit"
     },
     {
-      "repo": "diy-stream-deck",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "dev-nexus"
     },
     {
-      "repo": "django-app-forge",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "devtool"
     },
     {
-      "repo": "django-autoload",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "discord-bot-back"
     },
     {
-      "repo": "django-migration-analyzer",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "discordium"
     },
     {
-      "repo": "django-pytest",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "diy-stream-deck"
     },
     {
-      "repo": "django-query-optimizer",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-app-forge"
     },
     {
-      "repo": "django-query-optimizer-vscode",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-autoload"
     },
     {
-      "repo": "django-traceid",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-migration-analyzer"
     },
     {
-      "repo": "doc-gen",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-pytest"
     },
     {
-      "repo": "dotfiles",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-query-optimizer"
     },
     {
-      "repo": "epub-sorter",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-query-optimizer-vscode"
     },
     {
-      "repo": "fastapi-autoload",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "django-traceid"
     },
     {
-      "repo": "fastapi-pytest",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "doc-gen"
     },
     {
-      "repo": "fastapi-query-optimizer",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "dotfiles"
     },
     {
-      "repo": "fastapi-traceid",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "eka"
     },
     {
-      "repo": "feedback-gateway",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "epub-sorter"
     },
     {
-      "repo": "floating-agent",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "fastapi-autoload"
     },
     {
-      "repo": "floating-knowledge-architect-offline",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "fastapi-pytest"
     },
     {
-      "repo": "gaming-os",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "fastapi-query-optimizer"
     },
     {
-      "repo": "genealogy-validator",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "fastapi-traceid"
     },
     {
-      "repo": "gestureOS",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "feedback-gateway"
     },
     {
-      "repo": "github-actions",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "floating-agent"
     },
     {
-      "repo": "guideline-checker",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "forge-studio-core"
     },
     {
-      "repo": "herdr-rtk-savings",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "gaming-os"
     },
     {
-      "repo": "homeassistant-config",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "genealogy-validator"
     },
     {
-      "repo": "lifeos",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "gestureOS"
     },
     {
-      "repo": "link-reader-bot",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "github-actions"
     },
     {
-      "repo": "linkendin-resume",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "guideline-checker"
     },
     {
-      "repo": "mediavault",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "herdr-rtk-savings"
     },
     {
-      "repo": "mirrador",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "homeassistant-config"
     },
     {
-      "repo": "my-resume",
-      "default": "develop",
+      "default": "dev",
+      "default_is_develop": false,
+      "develop": false,
       "main": true,
-      "develop": true,
+      "main_protected": false,
+      "pr_only": false,
+      "repo": "homepage"
+    },
+    {
+      "default": "develop",
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "knowledge-compiler"
     },
     {
-      "repo": "orchestrator",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "lifeos"
     },
     {
-      "repo": "PO-GO-DEX",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "link-reader-bot"
     },
     {
-      "repo": "pre-commit-hooks-changelog",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "linkendin-resume"
     },
     {
-      "repo": "pre-commit-tools",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "logos"
     },
     {
-      "repo": "project-init",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "mediavault"
     },
     {
-      "repo": "projects-claude-config",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "mirrador"
     },
     {
-      "repo": "quality-gatekeeper",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "nitro-underground"
     },
     {
-      "repo": "satisfactory-factory-manager",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "PO-GO-DEX"
     },
     {
-      "repo": "server",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "pre-commit-hooks-changelog"
     },
     {
-      "repo": "shared-standards",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "pre-commit-tools"
     },
     {
-      "repo": "sport-intelligence-hub",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "project-init"
     },
     {
-      "repo": "studioverse",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "projects-claude-config"
     },
     {
-      "repo": "usefull-containers",
       "default": "develop",
-      "main": true,
-      "develop": true,
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "quality-gatekeeper"
     },
     {
-      "repo": "windows-docker-state-notification",
       "default": "develop",
+      "default_is_develop": true,
+      "develop": true,
       "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "satisfactory-factory-manager"
+    },
+    {
+      "default": "develop",
+      "default_is_develop": true,
       "develop": true,
+      "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "semantic-feed-filter"
+    },
+    {
+      "default": "develop",
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "server"
     },
     {
-      "repo": "windows-guardian",
       "default": "develop",
+      "default_is_develop": true,
+      "develop": true,
       "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "shared-standards"
+    },
+    {
+      "default": "develop",
+      "default_is_develop": true,
       "develop": true,
+      "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "skunk-simulator"
+    },
+    {
+      "default": "develop",
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "sport-intelligence-hub"
     },
     {
-      "repo": "workstation-os",
       "default": "develop",
+      "default_is_develop": true,
+      "develop": true,
       "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "studioverse"
+    },
+    {
+      "default": "develop",
+      "default_is_develop": true,
       "develop": true,
+      "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "usefull-containers"
+    },
+    {
+      "default": "develop",
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "windows-docker-state-notification"
     },
     {
-      "repo": "wsmqtt-monitor",
       "default": "develop",
+      "default_is_develop": true,
+      "develop": true,
       "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "windows-guardian"
+    },
+    {
+      "default": "develop",
+      "default_is_develop": true,
       "develop": true,
+      "main": true,
+      "main_protected": true,
+      "pr_only": true,
+      "repo": "workstation-os"
+    },
+    {
+      "default": "develop",
       "default_is_develop": true,
+      "develop": true,
+      "main": true,
       "main_protected": true,
-      "pr_only": true
+      "pr_only": true,
+      "repo": "wsmqtt-monitor"
     }
   ]
 }
