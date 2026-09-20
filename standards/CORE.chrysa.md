@@ -34,6 +34,7 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
 - Every tracked file and folder must earn its place — a repo holds only what is useful to it now
 - The repository architecture is legible to an agent — optimised for Claude, not only for humans
 - Deferred work is a governed job, not a fire-and-forget
+- Every component owns an explicit, governed lifecycle — nothing is born, changed, or removed by accident
 
 ### Testing · `standards/rules/testing.md`
 - Tests: pytest only
