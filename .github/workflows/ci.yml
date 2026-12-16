@@ -54,9 +54,9 @@ jobs:
 
             - name: Ruff + Mypy
               run: |
-                  uv sync --extra dev
-                  uv run ruff check .
-                  uv run mypy standards_console
+                  uv sync --locked --extra dev
+                  uv run --locked ruff check .
+                  uv run --locked mypy standards_console
 
             # The agent views (slim CLAUDE.md core, standards/rules/<domain>.md, AGENTS.md,
             # .github/copilot-instructions.md) are generated from standards/STANDARDS.chrysa.md.
@@ -64,7 +64,7 @@ jobs:
             # pre-commit hook). Runs from the repo root, off the console project.
             - name: Agent views drift
               working-directory: ${{ github.workspace }}
-              run: uv run --no-project --with pyyaml==6.0.2 python -m scripts.gen_agent_views --check
+              run: uv run --locked python -m scripts.gen_agent_views --check
 
             # The per-repo context files (handover, context-map, llms digest, ai-instructions)
             # are generated from the repo's own content by scripts/gen_context_files.py (ADR
@@ -72,7 +72,7 @@ jobs:
             # views step + the context-files-drift pre-commit hook).
             - name: Context files drift
               working-directory: ${{ github.workspace }}
-              run: uv run --no-project --with pyyaml==6.0.2 python -m scripts.gen_context_files --check
+              run: uv run --locked python -m scripts.gen_context_files --check
 
     test:
         name: Docker tests
@@ -99,16 +99,12 @@ jobs:
             # The canonical scripts (quality_gate parser, pre-commit-merge) run as host
             # tools; test them on the host and ship their coverage to Sonar alongside the
             # console report so a scripts/ change is not counted as 0% new-code coverage.
-            - uses: actions/setup-python@v7
-              with:
-                  python-version: "3.14"
+            - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
+            # Script test toolchain comes from the root uv.lock (UV-STANDARD).
             - name: Scripts tests + coverage (host)
               run: |
-                  python -m pip install --quiet pytest pytest-cov coverage ruamel.yaml \
-                      presidio-analyzer==2.2.359 click==8.4.2 \
-                      "fr_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl" \
-                      "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl"
+                  uv sync --locked --python 3.14
                   make test-scripts
 
             - name: Upload scripts coverage
