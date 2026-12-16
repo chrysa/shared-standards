@@ -1,3 +1,29 @@
+# Virtual project (`[tool.uv] package = false`): nothing at the root is built or
+# published. It only locks the host toolchain of the canonical scripts and their
+# tests (`make test-scripts`, agent-views / context-files drift) with uv
+# (UV-STANDARD). The console app has its own project and lock in console/.
+[project]
+name = "shared-standards"
+version = "0.0.0"
+requires-python = ">=3.14"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest",
+    "pytest-cov",
+    "coverage",
+    "ruamel.yaml",
+    "pyyaml==6.0.2",
+    "presidio-analyzer==2.2.359",
+    "click==8.4.2",
+    "fr_core_news_sm @ https://github.com/explosion/spacy-models/releases/download/fr_core_news_sm-3.8.0/fr_core_news_sm-3.8.0-py3-none-any.whl",
+    "en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl",
+]
+
+[tool.uv]
+package = false
+
 [tool.pytest.ini_options]
 addopts = "-p no:query_optimizer -p no:django"
 

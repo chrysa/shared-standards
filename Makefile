@@ -51,8 +51,8 @@ test-cov:
 # the host and their coverage travels to Sonar next to the console coverage — otherwise a
 # scripts/ change is counted as 0% new-code coverage.
 test-scripts: ## Run the scripts test suite with coverage (host)
-	python3 -m coverage run --include='scripts/quality_gate.py,scripts/pre-commit-merge.py,scripts/pyproject-ruff-merge.py,scripts/gen_agent_views.py,scripts/gen_context_files.py,scripts/pii/*.py' -m pytest tests/scripts tests/pii tests/test_pyproject_ruff_merge.py tests/test_pre_commit_merge_exclude.py -q
-	python3 -m coverage xml -o scripts-coverage.xml
+	uv run --locked coverage run --include='scripts/quality_gate.py,scripts/pre-commit-merge.py,scripts/pyproject-ruff-merge.py,scripts/gen_agent_views.py,scripts/gen_context_files.py,scripts/pii/*.py' -m pytest tests/scripts tests/pii tests/test_pyproject_ruff_merge.py tests/test_pre_commit_merge_exclude.py -q
+	uv run --locked coverage xml -o scripts-coverage.xml
 
 # The console app lives in console/ and its suite runs in Docker. CI's `make docker-test` builds its
 # dev image, runs the suite in-container, and emits a repo-root coverage.xml whose
@@ -82,7 +82,7 @@ clean:
 pre-commit:
 	pre-commit run --all-files
 
-ci: lint typecheck test ## Run the repo CI gate (lint + typecheck + test)
+ci: lock-check lint typecheck test ## Run the repo CI gate (lock-check + lint + typecheck + test)
 	@echo "CI gate passed."
 
 # ── Quality Gates ──────────────────────────────────────────────────────────────
@@ -97,3 +97,12 @@ quality-gate-verify: ## Verify no regression since baseline
 
 spec-plan-gate-report: ## Kill-test report from reports/.spec-plan-gate.log
 	@python3 scripts/spec_plan_gate_report.py
+
+.PHONY: lock lock-check
+lock: ## Refresh both uv.lock files (root scripts toolchain + console)
+	uv lock
+	cd console && uv lock
+
+lock-check: ## Fail if a uv.lock is out of date with its pyproject.toml
+	uv lock --check
+	cd console && uv lock --check
