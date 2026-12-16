@@ -14,9 +14,9 @@ on:
       - master
 
 permissions:
+  # Read-only: no step writes a check or a commit status, and `uv sync`/`make`
+  # run code from the PR, which must not get a token able to fake a green gate.
   contents: read
-  checks: write
-  statuses: write
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -31,6 +31,8 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7
