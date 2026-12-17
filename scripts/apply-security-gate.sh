@@ -77,11 +77,14 @@ fi
 
 cd "$WT"
 git add -A
-git commit --no-verify -q -m "feat(security): apply ecosystem security gate baseline
+if ! git commit -q -m "feat(security): apply ecosystem security gate baseline
 
 bandit (SAST, [tool.bandit]) + hadolint + pip-audit (pre-push) + promoted
 pre-commit-tools security hooks + CI thin caller sast.yml@v1.9.0.
-gitleaks/secret-scan already present. Part of sc-3778."
+gitleaks/secret-scan already present. Part of sc-3778."; then
+  echo "ERROR $SLUG: git commit refused (a hook failed). Hooks are never bypassed: fix the findings in $WT, then re-run." >&2
+  exit 1
+fi
 git push -u origin feat/security-baseline -q
 TITLE="feat(security): apply ecosystem security gate baseline"
 BODY="Propagation of the ecosystem security gate (sc-3778) after canary validation. Adds bandit ([tool.bandit], baseline only if legacy findings), hadolint, pip-audit (pre-push), promoted pre-commit-tools security hooks, and CI thin caller sast.yml -> chrysa/github-actions@v1.9.0. gitleaks/secret-scan already present. docker-run-host-user omitted (absent at pinned rev)."
