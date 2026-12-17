@@ -53,16 +53,16 @@ if ! has_cmd gh; then
 fi
 ok "gh prêt"
 
-# 3. pipx
-if ! has_cmd pipx; then
-    info "Installation pipx..."
-    python3 -m pip install --user pipx --break-system-packages \
-        || python3 -m pip install --user pipx
-    python3 -m pipx ensurepath
+# 3. uv (remplace pipx : outils Python via `uv tool install`, versions épinglées)
+UV_VERSION="${UV_VERSION:-0.13.15}"
+if ! has_cmd uv; then
+    info "Installation uv ${UV_VERSION}..."
+    curl -LsSf "https://astral.sh/uv/${UV_VERSION}/install.sh" | sh
 fi
 
 export PATH="$HOME/.local/bin:$PATH"
-ok "pipx prêt"
+uv tool update-shell >/dev/null 2>&1 || true
+ok "uv prêt"
 
 # 4. rtk — depuis GitHub Releases (rtk-ai/rtk)
 # ⚠️  NE PAS utiliser `cargo install rtk` : installe Rust Type Kit (mauvais paquet)
@@ -118,7 +118,7 @@ ok "rtk init done"
 
 # 5. graphify
 info "Installation graphify (PyPI=graphifyy, CLI=graphify)..."
-pipx install graphifyy 2>/dev/null || pipx upgrade graphifyy
+uv tool install --force "graphifyy==${GRAPHIFYY_VERSION:-0.9.130}"
 
 if ! has_cmd graphify; then
     warn "graphify pas détecté — relancer le shell puis tester 'graphify --help'"
@@ -128,7 +128,7 @@ fi
 
 # 6. pre-commit
 info "Installation pre-commit..."
-pipx install pre-commit 2>/dev/null || pipx upgrade pre-commit
+uv tool install --force "pre-commit==${PRE_COMMIT_VERSION:-4.7.0}"
 
 has_cmd pre-commit && ok "pre-commit installé" || warn "pre-commit non détecté"
 
@@ -136,7 +136,7 @@ has_cmd pre-commit && ok "pre-commit installé" || warn "pre-commit non détect�
 # Décommenter UNIQUEMENT après décision OUI sur l'arbitrage
 #
 # info "Installation repomix..."
-# pipx install repomix
+# uv tool install repomix
 # has_cmd repomix && ok "repomix installé"
 
 # Récap
@@ -152,7 +152,7 @@ status() {
 }
 
 status "python3"     "python3"
-status "pipx"        "pipx"
+status "uv"          "uv"
 status "gh"          "gh"
 status "jq"          "jq"
 status "rtk"         "rtk"

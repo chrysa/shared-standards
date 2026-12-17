@@ -63,9 +63,9 @@ YAML
 
 # Edit config + pyproject + generate baseline, all inside a python container.
 SUMMARY="$(docker run --rm --user "$(id -u):$(id -g)" -v "$WT:/w" -w /w -e HOME=/tmp \
-  python:3.11-slim sh -c \
-  "pip install -q --user ruamel.yaml tomlkit 'bandit[toml]' >/dev/null 2>&1; \
-   export PATH=\$HOME/.local/bin:\$PATH; python .security_gate_edit.py" | tail -1)"
+  -e UV_CACHE_DIR=/tmp/uv-cache ghcr.io/astral-sh/uv:0.13.15-python3.11-trixie-slim \
+  uv run --quiet --no-project --with ruamel.yaml==0.19.1 --with tomlkit==0.15.3 --with 'bandit[toml]==1.9.4' \
+  python .security_gate_edit.py | tail -1)"
 echo "$SLUG :: $SUMMARY"
 
 rm -f "$WT/.security_gate_edit.py"
