@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # apply-lean-ci.sh — migrate a chrysa repo to the generalized lean CI + add the
 # makefile-tier marker, in one PR. Dry-run by default; pass --apply to execute
-# (branch + commit + push + PR + squash --admin merge).
+# (branch + commit + push + PR). The PR is left open for review; it is never
+# merged by this script.
 #
 # Usage: apply-lean-ci.sh [--apply] <repo> <tier> <ci-type> <typecheck-paths>
 #   ci-type: app   -> ci-python-app.yml (runs `make docker-test`)
@@ -101,9 +102,8 @@ if ! git push -u origin chore/adopt-lean-ci -q; then
   echo "ERROR $REPO: git push refused (a pre-push hook failed). Hooks are never bypassed: fix the findings in $D, then re-run." >&2
   exit 1
 fi
-gh pr create -R "chrysa/$REPO" --base "$BASE" --head chore/adopt-lean-ci \
+PR_URL=$(gh pr create -R "chrysa/$REPO" --base "$BASE" --head chore/adopt-lean-ci \
   --title "chore: adopt chrysa standards (makefile-tier + lean CI)" \
-  --body "Adds the \`# makefile-tier: $TIER\` marker (docs/MAKEFILE-STANDARD.md) and a thin caller of the reusable lean CI where applicable. Auto-versioning unchanged." 2>&1 | tail -1
-sleep 2
-gh pr merge chore/adopt-lean-ci -R "chrysa/$REPO" --squash --admin --delete-branch 2>&1 | tail -1
+  --body "Adds the \`# makefile-tier: $TIER\` marker (docs/MAKEFILE-STANDARD.md) and a thin caller of the reusable lean CI where applicable. Auto-versioning unchanged." 2>&1 | tail -1)
+echo "PR open (not merged): $PR_URL"
 echo "DONE $REPO"
