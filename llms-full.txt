@@ -724,6 +724,7 @@ tests/
     test_quality_gate_verify_exit.py
   test_pre_commit_merge_exclude.py
   test_pyproject_ruff_merge.py
+uv.lock
 workflows/
   ci-node.yml
   ci-python.yml
