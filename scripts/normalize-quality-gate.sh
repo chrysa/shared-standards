@@ -493,9 +493,9 @@ on:
       - master
 
 permissions:
+  # Read-only: no step writes a check or a commit status, and `uv sync`/`make`
+  # run code from the PR, which must not get a token able to fake a green gate.
   contents: read
-  checks: write
-  statuses: write
 
 jobs:
   quality-gate:
@@ -505,9 +505,11 @@ jobs:
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v4
+        uses: actions/setup-python@v7
         with:
           python-version: '3.11'
 
@@ -518,9 +520,21 @@ jobs:
           cache: 'npm'
         continue-on-error: true
 
+      # uv path: only when the repo commits a uv.lock (skipped otherwise).
+      - name: Set up uv (if uv.lock)
+        if: ${{ hashFiles('uv.lock') != '' }}
+        uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6.8.0
+
+      - name: Install Python dependencies (uv, locked)
+        if: ${{ hashFiles('uv.lock') != '' }}
+        run: |
+          uv sync --locked
+          echo "$PWD/.venv/bin" >> "$GITHUB_PATH"
+
+      # Repos without uv.lock keep the previous behaviour (pip + requirements.txt).
       - name: Install dependencies
         run: |
-          if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
+          if [ ! -f uv.lock ] && [ -f requirements.txt ]; then pip install -r requirements.txt; fi
           if [ -f package.json ]; then npm ci; fi
 
       - name: Install security tools
@@ -530,12 +544,12 @@ jobs:
         id: quality-gate
         run: |
           make quality-gate-verify || exit_code=$?
-          exit ${exit_code:-0}
+          exit "${exit_code:-0}"
 
       - name: Report quality gate status
         if: always()
         run: |
-          if [ ${{ steps.quality-gate.outcome }} == 'success' ]; then
+          if [ "${{ steps.quality-gate.outcome }}" == 'success' ]; then
             echo "✅ All quality gates passed"
             exit 0
           else
