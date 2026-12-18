@@ -460,6 +460,7 @@ scripts/
     canonical.sh
     makefile-classify.sh
   list-dev-repos.sh
+  migrate-deprecated-hook-comments.py
   normalize-quality-gate.sh
   pii/
     __init__.py
@@ -654,6 +655,7 @@ templates/
     playwright.config.ts
     tests/
       e2e/
+  eslint.config.js
   feedback/
     README.md
     ReportBugButton.tsx
@@ -722,8 +724,12 @@ tests/
     test_quality_gate_baseline_fresh.py
     test_quality_gate_parser.py
     test_quality_gate_verify_exit.py
+  test_migrate_deprecated_hook_comments.py
+  test_pre_commit_merge_deprecated.py
   test_pre_commit_merge_exclude.py
+  test_pre_commit_merge_ruff_install_types.py
   test_pyproject_ruff_merge.py
+uv.lock
 workflows/
   ci-node.yml
   ci-python.yml

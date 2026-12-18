@@ -56,6 +56,21 @@ CANONICAL_RULES: tuple[str, ...] = (
     "RUF059",  # unused-unpacked-variable
     "RUF100",  # unused-noqa — autofixable, keeps suppressions honest
     "PLR2004",  # magic-value-comparison — the `no hardcoded constants` gate; tests/** exempt (see CANONICAL_TEST_IGNORES)
+    # LOT 2 — native replacements for the chrysa/pre-commit-tools hooks deprecated in
+    # favour of Ruff (see pre-commit-tools DEPRECATIONS.md). Legacy `# <hook>: disable`
+    # comments are rewritten to `# noqa: <code>` by migrate-deprecated-hook-comments.py.
+    "T100",  # debugger — replaces debugger-detection
+    "T203",  # p-print — replaces python-pprint-detection; tests exempt
+    "E722",  # bare-except — replaces no-bare-except
+    "B006",  # mutable-argument-default — replaces python-mutable-default
+    "LOG015",  # root-logger-call — replaces python-logger-detection
+    "ASYNC210",  # blocking HTTP call in async — replaces no-sync-in-async
+    "ASYNC212",  # blocking httpx call in async
+    "ASYNC220",  # subprocess in async
+    "ASYNC221",  # run-process in async
+    "ASYNC222",  # wait-for-process in async
+    "ASYNC230",  # blocking open() in async
+    "ASYNC251",  # time.sleep in async
 )
 
 # The one per-file-ignore this distributor manages: high-volume rules whose findings
@@ -64,16 +79,23 @@ CANONICAL_RULES: tuple[str, ...] = (
 # tests, so arming it fleet-wide requires exempting them here — the remaining ~350 src
 # findings are the tracked `no hardcoded constants` extraction backlog. Every other
 # per-file-ignore is repo-owned and left untouched.
+# T201/T203 join it: the print hooks they replace always excluded tests (T201 is only
+# managed once armed — see DELIBERATELY_EXCLUDED).
 CANONICAL_TEST_IGNORES: dict[str, tuple[str, ...]] = {
-    "**/tests/**": ("PLR2004",),
-    "**/test_*.py": ("PLR2004",),
-    "**/conftest.py": ("PLR2004",),
+    "**/tests/**": ("PLR2004", "T201", "T203"),
+    "**/test_*.py": ("PLR2004", "T201", "T203"),
+    "**/conftest.py": ("PLR2004", "T201", "T203"),
 }
 
 # Rules the `PLR*`/`RUF` shorthand in the standards block would imply, excluded on
 # purpose. Named here so the decision is visible at the point of distribution rather
 # than only in an issue — see STANDARDS.chrysa.md, *known anti-patterns*.
 DELIBERATELY_EXCLUDED: dict[str, str] = {
+    "T201": (
+        "print — 1866 findings on 64 repos (2026-11-06; scripts/ 736, src/ 337, functional/ 220): "
+        "the python-print-detection hook only ever saw changed files. It stays the gate until "
+        "that backlog is cleared, then T201 joins LOT 2 and the hook is pruned"
+    ),
     "RUF001": "ambiguous-unicode — 493 findings on 4 repos, all French prose; arm locally with allowed-confusables",
 }
 
@@ -85,7 +107,9 @@ DELIBERATELY_EXCLUDED: dict[str, str] = {
 # ruff-direct with the gate, so the canonical copies stop counting as repo debt.
 CANONICAL_EXTEND_EXCLUDE: tuple[str, ...] = (".claude", "scripts/quality_gate.py")
 
-_SELECT_RE = re.compile(r"(?P<head>^select\s*=\s*\[)(?P<body>.*?)(?P<tail>^\s*\])", re.DOTALL | re.MULTILINE)
+_SELECT_RE = re.compile(
+    r"(?P<head>^select\s*=\s*\[)(?P<body>.*?)(?P<tail>^\s*\])", re.DOTALL | re.MULTILINE
+)
 
 
 def _lint_table(data: dict) -> dict:
@@ -101,6 +125,28 @@ def selected_rules(data: dict) -> list[str]:
     return list(data.get("tool", {}).get("ruff", {}).get("select", []))
 
 
+# A Ruff selector is a linter prefix (`A`, `ASYNC`, `T20`) optionally followed by the
+# start of a rule number, so `A` (flake8-builtins) does not cover `ASYNC210`. A plain
+# string prefix test would read it as covered. `PL` is the one linter prefix shorter
+# than the letters of its codes (PLC/PLE/PLR/PLW). Unknown cases fail closed.
+_CODE_LETTERS_RE = re.compile(r"[A-Z]+")
+_MULTI_LETTER_LINTERS = frozenset({"PL"})
+
+
+def selector_covers(code: str, selector: str) -> bool:
+    """Whether a Ruff select/ignore selector covers the code."""
+    if selector == "ALL":
+        return True
+    if not code.startswith(selector):
+        return False
+    letters = _CODE_LETTERS_RE.match(code)
+    return (
+        letters is None
+        or len(selector) >= len(letters.group(0))
+        or selector in _MULTI_LETTER_LINTERS
+    )
+
+
 def missing_rules(data: dict, rules: tuple[str, ...]) -> list[str]:
     """Return canonical codes absent from the target, preserving canonical order.
 
@@ -111,7 +157,9 @@ def missing_rules(data: dict, rules: tuple[str, ...]) -> list[str]:
     current = set(selected_rules(data))
     if "ALL" in current:
         return []
-    return [rule for rule in rules if not any(rule.startswith(sel) for sel in current)]
+    return [
+        rule for rule in rules if not any(selector_covers(rule, sel) for sel in current)
+    ]
 
 
 def _section_span(text: str, header: str) -> tuple[int, int] | None:
@@ -160,7 +208,13 @@ def _append_to_select(section: str, rules: list[str]) -> str | None:
 
     if "\n" not in body:
         inline = body.strip()
-        prefix = f"{inline}, " if inline and not inline.endswith(",") else f"{inline} " if inline else ""
+        prefix = (
+            f"{inline}, "
+            if inline and not inline.endswith(",")
+            else f"{inline} "
+            if inline
+            else ""
+        )
         added = ", ".join(f'"{rule}"' for rule in rules)
         return section[: opening.end()] + prefix + added + section[closing:]
 
@@ -170,7 +224,9 @@ def _append_to_select(section: str, rules: list[str]) -> str | None:
     added = "".join(f'\n{indent}"{rule}",' for rule in rules)
     closing_indent = re.search(r"\n([ \t]*)$", body)
     tail = f"\n{closing_indent.group(1)}" if closing_indent else "\n"
-    return section[: opening.end()] + body.rstrip("\n") + added + tail + section[closing:]
+    return (
+        section[: opening.end()] + body.rstrip("\n") + added + tail + section[closing:]
+    )
 
 
 def merge(text: str, rules: list[str]) -> str:
@@ -185,7 +241,11 @@ def merge(text: str, rules: list[str]) -> str:
             return text[:start] + merged + text[end:]
         block = "select = [\n" + "".join(f'    "{rule}",\n' for rule in rules) + "]\n"
         return text[:start] + "\n" + block + text[start:end].lstrip("\n") + text[end:]
-    block = "\n[tool.ruff.lint]\nselect = [\n" + "".join(f'    "{rule}",\n' for rule in rules) + "]\n"
+    block = (
+        "\n[tool.ruff.lint]\nselect = [\n"
+        + "".join(f'    "{rule}",\n' for rule in rules)
+        + "]\n"
+    )
     if not text.endswith("\n"):
         text += "\n"
     return text + block
@@ -199,17 +259,25 @@ def _current_ignores(data: dict) -> dict:
     return dict(data.get("tool", {}).get("ruff", {}).get("per-file-ignores", {}))
 
 
-def missing_test_ignores(data: dict) -> dict[str, list[str]]:
+def missing_test_ignores(
+    data: dict, rules: tuple[str, ...] = CANONICAL_RULES
+) -> dict[str, list[str]]:
     """Return, per canonical glob, the codes not yet ignored there (canonical order).
 
     A glob absent from the repo, or present without the code, needs the code added.
     A glob that already lists the code (or a covering prefix) counts as present.
+    Only codes of the active rule set are managed: an ignore is the companion of an
+    armed rule, so a --rules= override leaves the ignores of unarmed codes alone.
     """
     current = _current_ignores(data)
     out: dict[str, list[str]] = {}
     for glob, codes in CANONICAL_TEST_IGNORES.items():
         have = set(current.get(glob, []))
-        need = [c for c in codes if not any(c.startswith(sel) for sel in have)]
+        need = [
+            c
+            for c in codes
+            if c in rules and not any(selector_covers(c, sel) for sel in have)
+        ]
         if need:
             out[glob] = need
     return out
@@ -228,13 +296,23 @@ def _ensure_ignores(text: str, missing: dict[str, list[str]]) -> str:
         section = text[start:end]
         appended: list[str] = []
         for glob, codes in missing.items():
-            row = re.search(rf'^"{re.escape(glob)}"\s*=\s*\[(?P<body>.*?)\]', section, re.MULTILINE | re.DOTALL)
+            row = re.search(
+                rf'^"{re.escape(glob)}"\s*=\s*\[(?P<body>.*?)\]',
+                section,
+                re.MULTILINE | re.DOTALL,
+            )
             if row is None:
                 # Glob absent: queue a fresh row to append at the end of the table body.
                 appended.append(f'"{glob}" = [{", ".join(f'"{c}"' for c in codes)}]')
             else:
                 inner = row.group("body").strip()
-                prefix = f"{inner}, " if inner and not inner.rstrip().endswith(",") else f"{inner} " if inner else ""
+                prefix = (
+                    f"{inner}, "
+                    if inner and not inner.rstrip().endswith(",")
+                    else f"{inner} "
+                    if inner
+                    else ""
+                )
                 section = (
                     section[: row.start("body")]
                     + prefix
@@ -246,7 +324,8 @@ def _ensure_ignores(text: str, missing: dict[str, list[str]]) -> str:
         return text[:start] + section + text[end:]
     # No table at all: append a canonical new-style one.
     block = "\n[tool.ruff.lint.per-file-ignores]\n" + "".join(
-        f'"{glob}" = [{", ".join(f'"{c}"' for c in codes)}]\n' for glob, codes in missing.items()
+        f'"{glob}" = [{", ".join(f'"{c}"' for c in codes)}]\n'
+        for glob, codes in missing.items()
     )
     if not text.endswith("\n"):
         text += "\n"
@@ -278,7 +357,13 @@ def _ensure_extend_exclude(text: str, missing: list[str]) -> str:
             body = section[opening.end() : closing]
             if "\n" not in body:
                 inner = body.strip()
-                prefix = f"{inner}, " if inner and not inner.endswith(",") else f"{inner} " if inner else ""
+                prefix = (
+                    f"{inner}, "
+                    if inner and not inner.endswith(",")
+                    else f"{inner} "
+                    if inner
+                    else ""
+                )
                 section = section[: opening.end()] + prefix + added + section[closing:]
             else:
                 body = _with_trailing_comma(body)
@@ -287,10 +372,21 @@ def _ensure_extend_exclude(text: str, missing: list[str]) -> str:
                 extra = "".join(f'\n{indent}"{path}",' for path in missing)
                 closing_indent = re.search(r"\n([ \t]*)$", body)
                 tail = f"\n{closing_indent.group(1)}" if closing_indent else "\n"
-                section = section[: opening.end()] + body.rstrip("\n") + extra + tail + section[closing:]
+                section = (
+                    section[: opening.end()]
+                    + body.rstrip("\n")
+                    + extra
+                    + tail
+                    + section[closing:]
+                )
             return text[:start] + section + text[end:]
         # [tool.ruff] exists without the key — add it right under the header.
-        return text[:start] + f"\nextend-exclude = [{added}]\n" + text[start:end].lstrip("\n") + text[end:]
+        return (
+            text[:start]
+            + f"\nextend-exclude = [{added}]\n"
+            + text[start:end].lstrip("\n")
+            + text[end:]
+        )
     # No bare [tool.ruff] table — insert one before the first [tool.ruff…] table, else append.
     block = f"[tool.ruff]\nextend-exclude = [{added}]\n\n"
     first = re.search(r"^\[tool\.ruff", text, re.MULTILINE)
@@ -318,7 +414,9 @@ def _resolve_rules(argv: list[str]) -> tuple[str, ...]:
     """The canonical set, unless --rules= overrides it."""
     for arg in argv:
         if arg.startswith("--rules="):
-            return tuple(code.strip() for code in arg.split("=", 1)[1].split(",") if code.strip())
+            return tuple(
+                code.strip() for code in arg.split("=", 1)[1].split(",") if code.strip()
+            )
     return CANONICAL_RULES
 
 
@@ -336,9 +434,9 @@ def main(argv: list[str]) -> int:
         return 2
 
     missing = missing_rules(data, rules)
-    # The canonical test-ignore is the companion of arming PLR2004; only manage it when
-    # PLR2004 is in the active set (a --rules= override without it leaves ignores alone).
-    ignores = missing_test_ignores(data) if "PLR2004" in rules else {}
+    # Canonical test-ignores are companions of armed rules (PLR2004, T201, T203); only
+    # the codes of the active set are managed.
+    ignores = missing_test_ignores(data, rules)
     excludes = missing_extend_exclude(data)
     if "--check" in argv:
         problems = []
@@ -365,7 +463,9 @@ def _write_merged(
     excludes: list[str],
 ) -> int:
     """Merge missing codes + test-ignores + canonical excludes, refusing invalid TOML."""
-    merged = _ensure_extend_exclude(_ensure_ignores(merge(text, missing), ignores), excludes)
+    merged = _ensure_extend_exclude(
+        _ensure_ignores(merge(text, missing), ignores), excludes
+    )
     try:
         tomllib.loads(merged)
     except tomllib.TOMLDecodeError as exc:  # never hand back a broken pyproject
