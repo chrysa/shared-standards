@@ -7,11 +7,12 @@ comment so the pin stays readable and Dependabot can still bump it.
 
 The SHA is resolved from the GitHub API, never guessed:
 
-    uses: actions/checkout@v5.0.0
-    →  uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+    uses: astral-sh/setup-uv@v10.4.2
+    →  uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 
 Deliberately left alone:
 
+* **official actions** (`actions/*`) on a version tag: `CI-010` allows it;
 * **internal actions** (`chrysa/*`) — `CI-011` pins those by tag on purpose, so the fleet
   moves deliberately when a shared action is released;
 * **local actions** (`./.github/actions/...`) — no ref to pin;
@@ -38,6 +39,7 @@ import sys
 import time
 
 OWNER = "chrysa"
+OFFICIAL_OWNER = "actions"
 WORKFLOW_DIR = ".github/workflows"
 BRANCH = "ci/pin-actions-sha"
 LEDGER = pathlib.Path(__file__).resolve().parent.parent / "compliance" / "branch-policy.json"
@@ -47,6 +49,7 @@ RE_USES = re.compile(
     r"@(?P<ref>[\w.\-/]+)(?P<tail>[ ]*(?:#[^\n]*)?)"
 )
 RE_SHA = re.compile(r"^[0-9a-f]{40}$")
+RE_VERSION = re.compile(r"v?\d+(\.\d+){0,2}")
 
 
 def gh(args: list[str], stdin: str | None = None, attempts: int = 4) -> tuple[int, str, str]:
@@ -86,6 +89,8 @@ def pin(text: str) -> tuple[str, list[str]]:
         ref = match.group("ref")
         if match.group("owner") == OWNER:
             return match.group(0)          # CI-011 pins internal actions by tag
+        if match.group("owner") == OFFICIAL_OWNER and RE_VERSION.fullmatch(ref):
+            return match.group(0)          # CI-010 allows a version tag here
         if RE_SHA.match(ref):
             return match.group(0)
         if not ref.startswith("v") or not any(c.isdigit() for c in ref):
@@ -162,6 +167,7 @@ def open_pull_request(repo: str, patches: dict[str, str]) -> str:
         "scope. Pinning by SHA is what makes a supply-chain change visible in a diff instead "
         "of silent.\n\n"
         "Each SHA was resolved from the GitHub API, never guessed. Left alone on purpose: "
+        "official `actions/*` on a version tag, "
         "`chrysa/*` actions (`CI-011` pins those by tag so the fleet moves deliberately), "
         "local `./.github/actions/…` references, and branch refs — freezing a moving target "
         "at an arbitrary tip is a decision, not a mechanical fix.\n\n"
