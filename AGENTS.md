@@ -64,6 +64,7 @@ This project is indexed by GitNexus as **shared-standards** (318 symbols, 312 re
 - One PR per issue
 - Every PR references a Shortcut story — except in public open-source repos (DEC-V3-006), where a linked GitHub issue is enough; Shortcut stays the internal tracker
 - Issues and PRs are type-driven
+- A PR that changes something visible shows it before and after
 
 ### Architecture, decoupling & portability · `standards/rules/architecture.md`
 - Repo provenance — every code repo depends on `project-init`

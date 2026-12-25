@@ -70,3 +70,18 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
   no-behaviour-change attestation, a `perf` a before/after measurement). Templates and labels are
   socle-distributed, not per-repo inventions, and the shape is machine-checked (info-first). A
   free-text issue or a one-line PR is a defect. Detail: annexe `SCM.md` (`SC-nnn`).
+
+- **A PR that changes something visible shows it before and after.** Whatever its type, and
+  whether a person or an agent opens it, a PR that changes what people see (page, component,
+  dashboard, chart, rendered document, terminal output, message, game screen…) shows both states
+  in its description: screenshots, a short video or GIF, or both. The video or GIF is for an
+  interaction, an animation or a journey. A new screen has no before: it shows only the after.
+  1. **Comparable** — same screen, same size, same data; reuse the script that fills
+     `docs/screenshots/` where the repository has one. Add the phone view and dark mode when the
+     change touches them.
+  2. **Demo data only** — no private data, no token and no real person's data in an image
+     (`GV-040`).
+  3. **Attached, not committed** — a person drags the files into the description; an agent passes
+     them to `gh pr create --attach` or `gh pr edit --attach` (GitHub CLI 2.99.0 or later).
+  4. **Otherwise one line says why** — "no visible effect", "this screen cannot run here". A
+     missing capture never blocks the merge; a missing capture with no reason is a review defect.
