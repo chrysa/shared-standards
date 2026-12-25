@@ -74,12 +74,15 @@ applies.
 
 ## SC-013 — The PR body is type-shaped
 
-A single committed `PULL_REQUEST_TEMPLATE.md` carries a common spine — **what changed, why, how
-verified, blast radius, `Closes #N`** — plus a type checklist. The required emphasis by type:
+A single committed `PULL_REQUEST_TEMPLATE.md` carries a common spine — **what changed, why, the
+before and after of a visible change, how verified, blast radius, `Closes #N`** — plus a type
+checklist. The before and after follow the socle rule *A PR that changes something visible shows
+it before and after*, whatever the type; the reviewer checks them, no gate does. The required
+emphasis by type:
 
 | PR type    | The body must additionally carry                                              |
 | ---------- | ----------------------------------------------------------------------------- |
-| `feat`     | the acceptance criteria met, the tests added, a UI proof (screenshot/clip) for a visible surface, docs updated |
+| `feat`     | the acceptance criteria met, the tests added, the before and after as UI proof, docs updated |
 | `fix`      | the **root cause**, how it was reproduced, and the **regression test** that now fails without the fix |
 | `refactor` | an explicit **no-behaviour-change** attestation and how that was verified (tests unchanged & green) |
 | `perf`     | a **before/after measurement** against the declared budget (socle perf budgets) |

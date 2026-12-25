@@ -63,4 +63,5 @@ Adapt to the issue type:
 
 Open a PR. The chrysa PR template (`@templates/pr-template.md` /
 `.github/PULL_REQUEST_TEMPLATE.md`) auto-populates — fill Summary, Motivation (link the issue),
-Changes, Testing, Checklist. PR title = the most significant commit message.
+Changes, Before / after (attach captures of any visible change, see `standards/rules/scm.md`),
+Testing, Checklist. PR title = the most significant commit message.
