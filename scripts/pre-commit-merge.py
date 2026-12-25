@@ -227,6 +227,9 @@ RUFF_HOOK_REPO = "https://github.com/astral-sh/ruff-pre-commit"
 RUFF_LINT_HOOK_IDS = {"ruff", "ruff-check"}
 HADOLINT_REPO = "https://github.com/hadolint/hadolint"
 RUFF_DEFAULT_SELECT = ("E4", "E7", "E9", "F")
+# Named tuple: the formatter would turn an inline one into the 3.14-only
+# `except A, B:` form, and this script also runs with older workstation python3.
+PYPROJECT_READ_ERRORS = (OSError, UnicodeDecodeError, tomllib.TOMLDecodeError)
 
 # A predicate answering "may this deprecated hook id be pruned?".
 PrunePolicy = Callable[[str], bool]
@@ -472,7 +475,7 @@ def ruff_lint_tables(repo_root: Path) -> list[dict]:
                 .get("tool", {})
                 .get("ruff")
             )
-        except OSError, UnicodeDecodeError, tomllib.TOMLDecodeError:
+        except PYPROJECT_READ_ERRORS:
             continue
         if isinstance(ruff, dict):
             # Settings may sit in [tool.ruff.lint] or, legacy, directly in [tool.ruff].
@@ -615,7 +618,7 @@ def missing_items(
         ):
             gaps.append(f"{url}@{brepo.get('rev')}")
     canon_py = canonical_python(baseline)
-    if canon_py and target_python(target) not in (None, canon_py):
+    if canon_py and target_python(target) != canon_py:
         gaps.append(f"default_language_version.python={canon_py}")
     gaps.extend(f"exclude:{pattern}" for pattern in _exclude_gaps(target))
     gaps.extend(f"default_install_hook_types+={t}" for t in install_type_gaps(target))
@@ -629,6 +632,31 @@ def canonical_python(baseline: dict) -> str | None:
 
 def target_python(target: dict) -> str | None:
     return (target.get("default_language_version") or {}).get("python")
+
+
+def ensure_python_pin(target: dict, canon_py: str) -> None:
+    """Pin `default_language_version.python` to the canonical interpreter.
+
+    chrysa/pre-commit-tools requires Python >= 3.14; without a pin, the host or CI
+    pre-commit picks its own default (often python3.13) and fails to build the hook
+    env (DEC-W2V35-06b). An absent pin is added as the first top-level key; an
+    existing one is aligned. Other `default_language_version` entries are kept.
+    """
+    key = "default_language_version"
+    current = target.get(key)
+    if isinstance(current, dict):
+        current["python"] = canon_py
+        return
+    pin = {"python": canon_py}
+    if key in target:
+        target[key] = pin
+    elif hasattr(target, "insert"):  # ruamel CommentedMap keeps key order + comments
+        target.insert(0, key, pin)
+    else:
+        rest = list(target.items())
+        target.clear()
+        target[key] = pin
+        target.update(rest)
 
 
 def _merge_single_repo(
@@ -674,12 +702,12 @@ def merge(
         if not wanted:
             continue
         _merge_single_repo(brepo, target, target_by_url, wanted)
-    # Align the python pin to canonical: chrysa/pre-commit-tools requires >=3.14,
-    # so a repo pinned to an older interpreter (e.g. python3.13) fails to build the
-    # hook env. Only adjust when the target already declares a python version.
+    # Pin python to canonical: chrysa/pre-commit-tools requires >=3.14, so a repo
+    # pinned to an older interpreter, or not pinned at all (host default python3.13),
+    # fails to build the hook env. Added when absent, aligned when different.
     canon_py = canonical_python(baseline)
-    if canon_py and target_python(target) not in (None, canon_py):
-        target["default_language_version"]["python"] = canon_py
+    if canon_py and target_python(target) != canon_py:
+        ensure_python_pin(target, canon_py)
     ensure_top_level_exclude(target)
     ensure_install_hook_types(target)
     prune_deprecated(target, can_prune)

@@ -48,6 +48,11 @@ REPORT_ONLY_MARKERS = ("no-sync-in-async",)
 DOCKER_MARKER = "dockerfile-no-latest"
 DOCKER_REPLACEMENT = "# hadolint ignore=DL3007"
 KNOWN_FLAGS = ("--check",)
+# apply-repo-standard.sh runs this script with the workstation's python3, which may be
+# older than 3.14: named tuples keep the formatter from emitting the unparenthesized
+# `except A, B:` form, a SyntaxError there.
+TOKENIZE_ERRORS = (tokenize.TokenError, SyntaxError)
+READ_ERRORS = (OSError, UnicodeDecodeError)
 
 _NOQA_RE = re.compile(r"#\s*noqa:\s*(?P<codes>[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*)")
 _DOCKERFILE_RE = re.compile(r"(^|/)Dockerfile[^/]*$")
@@ -82,7 +87,7 @@ def comment_columns(source: str) -> dict[int, int] | None:
         for token in tokenize.generate_tokens(io.StringIO(source).readline):
             if token.type == tokenize.COMMENT:
                 columns[token.start[0]] = token.start[1]
-    except tokenize.TokenError, SyntaxError:
+    except TOKENIZE_ERRORS:
         return None
     return columns
 
@@ -214,7 +219,7 @@ def migrate(repo: Path, *, write: bool) -> tuple[list[Finding], list[Finding]]:
         try:
             # Bytes I/O: no newline translation, so CRLF / CR endings survive the round-trip.
             text = path.read_bytes().decode("utf-8")
-        except OSError, UnicodeDecodeError:
+        except READ_ERRORS:
             continue
         if is_python:
             new, done, todo = _scan_python(path, rel, text)
