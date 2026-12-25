@@ -8,7 +8,7 @@ help:  ## Show this help
 		awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-22s\033[0m %s\n", $$1, $$2}'
 
 install:  ## Install backend + frontend deps
-	uv pip install -e '.[dev]'
+	uv sync --locked --no-build --extra dev
 	cd web && pnpm install
 
 api:  ## Run the FastAPI backend (JSON API)
