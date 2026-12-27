@@ -54,7 +54,7 @@ KNOWN_FLAGS = ("--check",)
 TOKENIZE_ERRORS = (tokenize.TokenError, SyntaxError)
 READ_ERRORS = (OSError, UnicodeDecodeError)
 
-_NOQA_RE = re.compile(r"#\s*noqa:\s*(?P<codes>[A-Z]+[0-9]+(?:\s*,\s*[A-Z]+[0-9]+)*)")
+_NOQA_RE = re.compile(r"#\s*noqa:\s*(?P<codes>[A-Z]+\d+(?:\s*,\s*[A-Z]+\d+)*)")
 _DOCKERFILE_RE = re.compile(r"(^|/)Dockerfile[^/]*$")
 
 
@@ -135,7 +135,8 @@ def _eol(line: str) -> str:
 def tracked_files(repo: Path) -> list[Path]:
     """Git-tracked files of the repo (vendored and ignored files are never rewritten)."""
     result = subprocess.run(
-        ["git", "-C", str(repo), "ls-files", "-z"],
+        ["git", "ls-files", "-z"],
+        cwd=repo,
         capture_output=True,
         check=True,
     )
@@ -154,9 +155,7 @@ def _is_rewritable(path: Path, repo: Path) -> bool:
     return path.resolve().is_relative_to(repo.resolve())
 
 
-def _scan_python(
-    path: Path, rel: str, text: str
-) -> tuple[str, list[Finding], list[Finding]]:
+def _scan_python(rel: str, text: str) -> tuple[str, list[Finding], list[Finding]]:
     converted: list[Finding] = []
     manual: list[Finding] = []
     columns = comment_columns(text)
@@ -222,7 +221,7 @@ def migrate(repo: Path, *, write: bool) -> tuple[list[Finding], list[Finding]]:
         except READ_ERRORS:
             continue
         if is_python:
-            new, done, todo = _scan_python(path, rel, text)
+            new, done, todo = _scan_python(rel, text)
         else:
             new, done, todo = _scan_dockerfile(rel, text)
         converted.extend(done)

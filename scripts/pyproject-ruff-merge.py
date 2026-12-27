@@ -172,6 +172,14 @@ def _section_span(text: str, header: str) -> tuple[int, int] | None:
     return (start, start + nxt.start() if nxt else len(text))
 
 
+def _inline_prefix(entries: str) -> str:
+    """Existing entries of a one-line array, ready to be followed by a new entry."""
+    if not entries:
+        return ""
+    separator = " " if entries.endswith(",") else ", "
+    return f"{entries}{separator}"
+
+
 def _with_trailing_comma(body: str) -> str:
     """Close the last entry with a comma, without writing it inside a comment.
 
@@ -208,13 +216,7 @@ def _append_to_select(section: str, rules: list[str]) -> str | None:
 
     if "\n" not in body:
         inline = body.strip()
-        prefix = (
-            f"{inline}, "
-            if inline and not inline.endswith(",")
-            else f"{inline} "
-            if inline
-            else ""
-        )
+        prefix = _inline_prefix(inline)
         added = ", ".join(f'"{rule}"' for rule in rules)
         return section[: opening.end()] + prefix + added + section[closing:]
 
@@ -306,13 +308,7 @@ def _ensure_ignores(text: str, missing: dict[str, list[str]]) -> str:
                 appended.append(f'"{glob}" = [{", ".join(f'"{c}"' for c in codes)}]')
             else:
                 inner = row.group("body").strip()
-                prefix = (
-                    f"{inner}, "
-                    if inner and not inner.rstrip().endswith(",")
-                    else f"{inner} "
-                    if inner
-                    else ""
-                )
+                prefix = _inline_prefix(inner)
                 section = (
                     section[: row.start("body")]
                     + prefix
@@ -357,13 +353,7 @@ def _ensure_extend_exclude(text: str, missing: list[str]) -> str:
             body = section[opening.end() : closing]
             if "\n" not in body:
                 inner = body.strip()
-                prefix = (
-                    f"{inner}, "
-                    if inner and not inner.endswith(",")
-                    else f"{inner} "
-                    if inner
-                    else ""
-                )
+                prefix = _inline_prefix(inner)
                 section = section[: opening.end()] + prefix + added + section[closing:]
             else:
                 body = _with_trailing_comma(body)
