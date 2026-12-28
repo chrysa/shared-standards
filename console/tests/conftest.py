@@ -151,7 +151,7 @@ def settings() -> Settings:
         central_base_url=None,
         central_api_key=None,
         host="127.0.0.1",
-        port=8765,
+        port=8770,
     )
 
 

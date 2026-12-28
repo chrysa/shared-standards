@@ -13,6 +13,7 @@ from pathlib import Path
 
 from fastapi import APIRouter, Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.trustedhost import TrustedHostMiddleware
 from fastapi.responses import JSONResponse
 from fastapi.staticfiles import StaticFiles
 
@@ -43,6 +44,10 @@ _DEV_ORIGINS = [
     "http://localhost:5173",  # no-hardcoded-localhost: disable — dev CORS origin
     "http://127.0.0.1:5173",  # no-hardcoded-localhost: disable — dev CORS origin
 ]
+
+# No login and a GitHub token behind it: only this machine's own names are served, so a
+# web page cannot reach the API through a host name that resolves to 127.0.0.1.
+_LOCAL_HOSTS = ["localhost", "127.0.0.1"]
 
 
 def get_services(request: Request) -> Services:
@@ -104,8 +109,9 @@ def distribution(services: Services = Depends(get_services)) -> DistributionResp
 def run_distribution(
     body: DistributionRun, services: Services = Depends(get_services)
 ) -> Ok:
-    services.distribution.trigger(dry_run=(body.mode == "check"), only=body.only.strip())
-    label = "check (dry-run)" if body.mode == "check" else "apply"
+    dry_run = body.mode != "apply"
+    services.distribution.trigger(dry_run=dry_run, only=body.only.strip())
+    label = "check (dry-run)" if dry_run else "apply"
     return Ok(message=f"Distribution {label} dispatched.")
 
 
@@ -138,6 +144,7 @@ def create_app(services: Services) -> FastAPI:
         allow_methods=["*"],
         allow_headers=["*"],
     )
+    app.add_middleware(TrustedHostMiddleware, allowed_hosts=_LOCAL_HOSTS)
     app.add_exception_handler(GitHubError, _github_error_handler)  # type: ignore[arg-type]
     app.add_exception_handler(ManifestError, _manifest_error_handler)  # type: ignore[arg-type]
     app.include_router(router)

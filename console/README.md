@@ -40,7 +40,7 @@ and load through the typed `config.Constants` model (chrysa standard).
 ```bash
 # Backend (terminal 1)
 uv venv && uv pip install -e '.[dev]'
-standards-console                       # JSON API on http://127.0.0.1:8765
+standards-console                       # JSON API on http://127.0.0.1:8770
 
 # Frontend dev server (terminal 2) — proxies /api to the backend
 cd web && pnpm install && pnpm dev      # http://localhost:5173
@@ -48,6 +48,11 @@ cd web && pnpm install && pnpm dev      # http://localhost:5173
 
 Production single-process: `cd web && pnpm build` emits the SPA into
 `standards_console/web_dist/`, which the backend serves at `/`.
+
+The console has no login and writes with your GitHub token, so it is for this PC only:
+`docker compose` publishes it on `127.0.0.1`, and requests for any other host name are
+refused. A distribution is a dry run unless `apply` is asked for; an unknown mode is
+rejected.
 
 The token is resolved from `GITHUB_TOKEN`/`GH_TOKEN`, falling back to
 `gh auth token`. Nothing is stored.
@@ -64,7 +69,7 @@ The token is resolved from `GITHUB_TOKEN`/`GH_TOKEN`, falling back to
 | `STANDARDS_DISTRIBUTE_WORKFLOW` | `distribute-standards.yml` | workflow to dispatch |
 | `GUIDELINE_CENTRAL_URL` | — | compliance server base URL |
 | `GUIDELINE_CENTRAL_API_KEY` | — | `X-Api-Key` for the server |
-| `CONSOLE_HOST` / `CONSOLE_PORT` | `127.0.0.1` / `8765` | bind address |
+| `CONSOLE_HOST` / `CONSOLE_PORT` | `127.0.0.1` / `8770` | bind address |
 | `STANDARDS_REPO_ROOT` | this checkout | root the MCP server reads standards/compliance from |
 
 ## Standards MCP server (`standards-mcp`)

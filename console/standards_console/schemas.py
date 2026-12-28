@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel
 
 
@@ -58,7 +60,8 @@ class DistributionResponse(BaseModel):
 
 
 class DistributionRun(BaseModel):
-    mode: str  # "check" | "apply"
+    # Anything else is rejected, and nothing is written unless "apply" is asked for.
+    mode: Literal["check", "apply"] = "check"
     only: str = ""
 
 

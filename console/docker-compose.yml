@@ -10,4 +10,5 @@ services:
       STANDARDS_ORG: ${STANDARDS_ORG:-chrysa}
     image: chrysa/standards-console:dev
     ports:
-    - 8765:8765
+    # This PC only: the console has no login and writes with your GitHub token.
+    - 127.0.0.1:8770:8770
