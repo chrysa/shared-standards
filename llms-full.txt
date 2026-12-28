@@ -717,6 +717,7 @@ tests/
     test_scanner.py
   scripts/
     __init__.py
+    test_ci_action_pinning.py
     test_claude_plugin_manifest.py
     test_distribute_standards.py
     test_gen_agent_views.py

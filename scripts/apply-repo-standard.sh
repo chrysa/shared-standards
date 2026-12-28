@@ -326,14 +326,14 @@ merge_ruff_rules() {
     # `# <hook>: disable` comments must become `# noqa: <code>` first or CI breaks.
     local comments="$SCRIPT_DIR/migrate-deprecated-hook-comments.py"
     if $CHECK; then
-        python3 "$comments" "$repo" --check && ok "no legacy hook opt-out comment" \
+        (cd "$repo" && python3 "$comments" --check) && ok "no legacy hook opt-out comment" \
             || warn "legacy hook opt-out comments to convert (see above)"
     elif $DRY_RUN; then
-        python3 "$comments" "$repo" --check >/dev/null 2>&1 \
+        (cd "$repo" && python3 "$comments" --check) >/dev/null 2>&1 \
             && info "[dry-run] no legacy hook opt-out comment" \
             || info "[dry-run] would convert legacy hook opt-out comments to noqa"
     else
-        python3 "$comments" "$repo" && ok "legacy hook opt-out comments converted"
+        (cd "$repo" && python3 "$comments") && ok "legacy hook opt-out comments converted"
     fi
     local target rel
     while IFS= read -r target; do

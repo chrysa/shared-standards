@@ -17,7 +17,8 @@ tokenized, so a marker inside a string literal (a test fixture, a docstring) is 
 touched. `no-sync-in-async` opt-outs have no single Ruff code
 and are only reported. Running it twice is a no-op.
 
-Usage: migrate-deprecated-hook-comments.py <repo> [--check]
+Usage (from the root of the repo to convert): migrate-deprecated-hook-comments.py [--check]
+  The repo is always the current directory: no path is taken from the command line.
   --check : exit 1 if any comment still needs converting (no write), listing them.
 Exit: 0 ok / 1 pending conversions (with --check) / 2 usage error.
 """
@@ -232,19 +233,17 @@ def migrate(repo: Path, *, write: bool) -> tuple[list[Finding], list[Finding]]:
 
 
 def main(argv: list[str]) -> int:
-    flags = [a for a in argv if a.startswith("--")]
-    args = [a for a in argv if not a.startswith("--")]
-    unknown = [f for f in flags if f not in KNOWN_FLAGS]
-    if unknown or len(args) != 1 or not Path(args[0]).is_dir():
-        if unknown:
-            sys.stderr.write(f"unknown option(s): {' '.join(unknown)}\n")
+    unknown = [a for a in argv if a not in KNOWN_FLAGS]
+    if unknown:
+        sys.stderr.write(f"unknown argument(s): {' '.join(unknown)}\n")
         sys.stderr.write(__doc__ or "")
         return 2
-    check = "--check" in flags
+    check = "--check" in argv
+    repo = Path.cwd()
     try:
-        converted, manual = migrate(Path(args[0]), write=not check)
+        converted, manual = migrate(repo, write=not check)
     except subprocess.CalledProcessError as exc:
-        sys.stderr.write(f"git ls-files failed in {args[0]}: {exc}\n")
+        sys.stderr.write(f"git ls-files failed in {repo}: {exc}\n")
         return 2
     for finding in manual:
         sys.stderr.write(f"{finding.path}:{finding.line}: {finding.detail}\n")

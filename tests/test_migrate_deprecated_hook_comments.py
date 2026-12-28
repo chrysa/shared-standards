@@ -106,9 +106,12 @@ def test_migrate_writes_and_is_idempotent(tmp_path: Path) -> None:
     assert M.migrate(repo, write=True) == ([], [])
 
 
-def test_check_mode_writes_nothing(tmp_path: Path) -> None:
+def test_check_mode_writes_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     repo = _repo(tmp_path, {"a.py": "breakpoint()  # debugger-detection: disable\n"})
-    assert M.main([str(repo), "--check"]) == 1
+    monkeypatch.chdir(repo)
+    assert M.main(["--check"]) == 1
     assert (repo / "a.py").read_text(
         encoding="utf-8"
     ) == "breakpoint()  # debugger-detection: disable\n"
@@ -197,11 +200,27 @@ def test_tracked_symlink_is_not_followed(tmp_path: Path) -> None:
     assert "pprint-detection: disable" in outside.read_text(encoding="utf-8")
 
 
-def test_unknown_flag_is_a_usage_error_and_writes_nothing(tmp_path: Path) -> None:
+def test_main_converts_the_current_repo(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     repo = _repo(tmp_path, {"a.py": "pprint(x)  # pprint-detection: disable\n"})
-    assert M.main([str(repo), "--chek"]) == 2
+    monkeypatch.chdir(repo)
+    assert M.main([]) == 0
+    assert (repo / "a.py").read_text(encoding="utf-8") == "pprint(x)  # noqa: T203\n"
+
+
+@pytest.mark.parametrize("argument", ["--chek", ".", "/tmp/elsewhere"])
+def test_any_other_argument_is_a_usage_error_and_writes_nothing(
+    argument: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = _repo(tmp_path, {"a.py": "pprint(x)  # pprint-detection: disable\n"})
+    monkeypatch.chdir(repo)
+    assert M.main([argument]) == 2
     assert "pprint-detection: disable" in (repo / "a.py").read_text(encoding="utf-8")
 
 
-def test_not_a_git_repo_is_a_usage_error(tmp_path: Path) -> None:
-    assert M.main([str(tmp_path)]) == 2
+def test_not_a_git_repo_is_a_usage_error(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    assert M.main([]) == 2
