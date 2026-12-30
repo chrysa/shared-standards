@@ -1,3 +1,4 @@
+import pytest
 from fastapi.testclient import TestClient
 
 from standards_console.app import create_app
@@ -6,7 +7,7 @@ from .conftest import FakeGateway
 
 
 def _client(services) -> TestClient:
-    return TestClient(create_app(services))
+    return TestClient(create_app(services), base_url="http://localhost")
 
 
 def test_health(services):
@@ -51,6 +52,24 @@ def test_distribution_apply_dispatches_real(services, gateway: FakeGateway):
     last = gateway.dispatched[-1]
     assert last["inputs"]["dry_run"] == "false"
     assert last["inputs"]["only"] == "alpha"
+
+
+def test_distribution_without_a_mode_is_a_dry_run(services, gateway: FakeGateway):
+    resp = _client(services).post("/api/distribution/run", json={})
+    assert resp.status_code == 200
+    assert gateway.dispatched[-1]["inputs"]["dry_run"] == "true"
+
+
+@pytest.mark.parametrize("mode", ["chek", "Apply", "", None])
+def test_distribution_unknown_mode_dispatches_nothing(services, gateway: FakeGateway, mode):
+    resp = _client(services).post("/api/distribution/run", json={"mode": mode})
+    assert resp.status_code == 422
+    assert gateway.dispatched == []
+
+
+def test_another_host_name_is_refused(services):
+    resp = _client(services).get("/api/health", headers={"Host": "evil.example"})
+    assert resp.status_code == 400
 
 
 def test_distribution_listing(services, gateway: FakeGateway):

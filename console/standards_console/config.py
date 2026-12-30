@@ -116,7 +116,7 @@ class Settings(BaseSettings):
     central_base_url: str | None = Field(default=None, validation_alias="GUIDELINE_CENTRAL_URL")
     central_api_key: str | None = Field(default=None, validation_alias="GUIDELINE_CENTRAL_API_KEY")
     host: str = Field(default="127.0.0.1", validation_alias="CONSOLE_HOST")
-    port: int = Field(default=8765, validation_alias="CONSOLE_PORT")
+    port: int = Field(default=8770, validation_alias="CONSOLE_PORT")
     repo_root: Path = Field(
         default_factory=_default_repo_root, validation_alias="STANDARDS_REPO_ROOT"
     )

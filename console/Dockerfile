@@ -36,10 +36,10 @@ COPY --from=builder /standards_console /app/standards_console
 COPY --from=web-builder /standards_console/web_dist /app/standards_console/web_dist
 WORKDIR /app
 USER app
-EXPOSE 8765
+EXPOSE 8770
 ENV CONSOLE_HOST=0.0.0.0
 HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
-    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8765 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+    CMD ["bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8770 && printf 'GET /api/health HTTP/1.0\\r\\nHost: localhost\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
 CMD ["standards-console"]
 
 # ── dev: include dev deps + source for live work ───────────────────────────────
