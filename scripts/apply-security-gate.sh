@@ -63,9 +63,9 @@ YAML
 
 # Edit config + pyproject + generate baseline, all inside a python container.
 SUMMARY="$(docker run --rm --user "$(id -u):$(id -g)" -v "$WT:/w" -w /w -e HOME=/tmp \
-  python:3.11-slim sh -c \
-  "pip install -q --user ruamel.yaml tomlkit 'bandit[toml]' >/dev/null 2>&1; \
-   export PATH=\$HOME/.local/bin:\$PATH; python .security_gate_edit.py" | tail -1)"
+  -e UV_CACHE_DIR=/tmp/uv-cache ghcr.io/astral-sh/uv:0.13.15-python3.11-trixie-slim \
+  uv run --quiet --no-project --with ruamel.yaml==0.19.1 --with tomlkit==0.15.3 --with 'bandit[toml]==1.9.4' \
+  python .security_gate_edit.py | tail -1)"
 echo "$SLUG :: $SUMMARY"
 
 rm -f "$WT/.security_gate_edit.py"
@@ -77,18 +77,17 @@ fi
 
 cd "$WT"
 git add -A
-git commit --no-verify -q -m "feat(security): apply ecosystem security gate baseline
+if ! git commit -q -m "feat(security): apply ecosystem security gate baseline
 
 bandit (SAST, [tool.bandit]) + hadolint + pip-audit (pre-push) + promoted
 pre-commit-tools security hooks + CI thin caller sast.yml@v1.9.0.
-gitleaks/secret-scan already present. Part of sc-3778.
-
-Co-Authored-By: Claude Opus 4.8 <noreply@anthropic.com>"
+gitleaks/secret-scan already present. Part of sc-3778."; then
+  echo "ERROR $SLUG: git commit refused (a hook failed). Hooks are never bypassed: fix the findings in $WT, then re-run." >&2
+  exit 1
+fi
 git push -u origin feat/security-baseline -q
 TITLE="feat(security): apply ecosystem security gate baseline"
-BODY="Propagation of the ecosystem security gate (sc-3778) after canary validation. Adds bandit ([tool.bandit], baseline only if legacy findings), hadolint, pip-audit (pre-push), promoted pre-commit-tools security hooks, and CI thin caller sast.yml -> chrysa/github-actions@v1.9.0. gitleaks/secret-scan already present. docker-run-host-user omitted (absent at pinned rev).
-
-🤖 Generated with [Claude Code](https://claude.com/claude-code)"
+BODY="Propagation of the ecosystem security gate (sc-3778) after canary validation. Adds bandit ([tool.bandit], baseline only if legacy findings), hadolint, pip-audit (pre-push), promoted pre-commit-tools security hooks, and CI thin caller sast.yml -> chrysa/github-actions@v1.9.0. gitleaks/secret-scan already present. docker-run-host-user omitted (absent at pinned rev)."
 # Some repos' API slug differs from the push remote; fall back to the checkout.
 if ! gh pr create --repo "$SLUG" --base "$DEF" --title "$TITLE" --body "$BODY" 2>&1 | tail -1; then
   (cd "$LOCAL" && gh pr create --base "$DEF" --head feat/security-baseline --title "$TITLE" --body "$BODY" 2>&1 | tail -1)

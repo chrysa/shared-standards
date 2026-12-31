@@ -163,7 +163,7 @@ Follow the /cli skill.
 - Branch model — `main` is production, `develop` is the workspace
 - Merge
 - One PR per issue
-- Every PR references a Shortcut story
+- Every PR references a Shortcut story — except in public open-source repos (DEC-V3-006), where a linked GitHub issue is enough; Shortcut stays the internal tracker
 - Issues and PRs are type-driven
 
 ### Architecture, decoupling & portability · `standards/rules/architecture.md`
@@ -182,17 +182,23 @@ Follow the /cli skill.
 
 ### Frontend & web semantics · `standards/rules/frontend.md`
 - TypeScript is strict by contract
+- TypeScript is linted by the canonical ESLint flat config
 - The JS/TS package manager is `pnpm` — `npm` and `yarn` are forbidden
 - React is a presentation layer, not the domain
 - The frontend says when the backend is unreachable or unstable
 - The frontend is reactive and real-time by default
 - UI state survives reload & focus
+- The interface refreshes on focus, and notifications surface in the tab title
 - Everything is semantic — the markup, the data, and the URLs
 - URL-addressable frontend navigation — mandatory
 
 ### APIs, contracts & real-time · `standards/rules/api.md`
 - A real-time backend has channel contracts and never blocks
 - APIs, SDKs & public contracts follow the `STD-API-001` contract
+
+### Design system · `standards/rules/design.md`
+- Before UI work, read the product's `DESIGN.md` and the specs it links
+- Design system
 
 ### Accessibility · `standards/rules/accessibility.md`
 - Dark mode
@@ -272,9 +278,6 @@ Follow the /cli skill.
 - `.dockerignore` mandatory & exhaustive
 - Healthchecks live in the Dockerfile, and are language-agnostic and native
 - Container-runtime policy
-
-### Design system · `standards/rules/design.md`
-- Design system
 
 ### Developer loop & tooling · `standards/rules/dev-loop.md`
 - Makefile targets

@@ -7,6 +7,8 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
 
 ## Structure
 
+.claude-plugin/
+  marketplace.json
 .claude/
   .active-feature
   HOOKS_README.md
@@ -30,6 +32,21 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     security-auditor.md
     standards-drift-auditor.md
     test-runner.md
+  commands/
+    adr-new.md
+    commit.md
+    custom-init.md
+    help-commands.md
+    issue.md
+    reviewpr.md
+    test.md
+    wf-bugfix.md
+    wf-decision.md
+    wf-feature.md
+    wf-fleet-sweep.md
+    wf-issue.md
+    wf-pr-review.md
+    wf-release-lib.md
   config/
     hooks-config.json
   hooks/
@@ -43,7 +60,10 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     graphify-auto-update.cjs
     memory-consolidation.cjs
     model-debt-inventory.cjs
+    pre-compact.sh
+    read_guard.py
     secret-scanner.cjs
+    session-context.sh
     verifiable-thresholds.cjs
   rules/
     adr.md
@@ -126,6 +146,15 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     verification-loop/
       SKILL.md
   thresholds.json
+  workflows/
+    README.md
+    bugfix.js
+    feature.js
+    fleet-sweep.js
+    pr-review.js
+.codex/
+  rules/
+    prism-ai-lint.rules
 .editorconfig
 .env.example
 .gitattributes
@@ -184,6 +213,7 @@ CLAUDE.md
 CODEOWNERS
 CONTRIBUTING.md
 DECISIONS.md
+DESIGN.md
 GitVersion.yml
 LICENSE
 Makefile
@@ -244,6 +274,7 @@ console/
     pnpm-workspace.yaml
     postcss.config.js
     src/
+      App.test.tsx
       App.tsx
       api/
       components/
@@ -266,6 +297,7 @@ copilot-instructions/
   python-library.md
   react19.md
 docs/
+  DESIGN-CONTRACT.md
   DESIGN-SYSTEM.md
   INTERFACE-REVIEW-LEDGER.md
   MAKEFILE-STANDARD.md
@@ -294,6 +326,7 @@ docs/
     D-0016-required-status-checks.md
     D-0017-realtime-first-ui.md
     D-0018-auto-maintained-reference-docs.md
+    D-0019-sonarcloud-visibility-mirrors-github.md
   audits/
     COMPLIANCE-20260615.md
     DEEP-INSPECTION-20260615.md
@@ -327,6 +360,62 @@ legal/
 makefiles/
   quality-gate.Makefile
 opencode.json
+plugins/
+  chrysa-standards/
+    .claude-plugin/
+      plugin.json
+    agents/
+      general-backend-developer.md
+      general-code-quality-debugger.md
+      general-devops.md
+      general-frontend-developer.md
+      general-fullstack-developer.md
+      general-pm.md
+      general-qa.md
+      general-solution-architect.md
+      general-technical-project-lead.md
+      general-technical-writer.md
+    commands/
+      wf-bugfix.md
+      wf-decision.md
+      wf-feature.md
+      wf-fleet-sweep.md
+      wf-issue.md
+      wf-pr-review.md
+      wf-release-lib.md
+    skills/
+      accessibility/
+      adr-new/
+      agent-patterns/
+      api-design/
+      async-patterns/
+      check/
+      clean-architecture/
+      cli/
+      commit/
+      contract-testing/
+      council/
+      custom-init/
+      dockerfile-multistage/
+      error-handling/
+      gitnexus/
+      help-commands/
+      hunt/
+      implement/
+      issue/
+      plan-execute/
+      plan-start/
+      plan-validate/
+      plan/
+      review-changes/
+      reviewpr/
+      rollout-status/
+      spec/
+      standards-authoring/
+      test/
+      testing-pytest/
+      ui-ux/
+      verification-loop/
 pyproject.toml
 repos.yml
 scripts/
@@ -347,6 +436,7 @@ scripts/
   audit-quality-gate-repos.sh
   audit-repo-standard.sh
   batch-normalize-quality-gate.sh
+  build-claude-plugin.sh
   check-canonical-drift.sh
   check-managed-drift.sh
   check-repos-archived-drift.py
@@ -379,6 +469,7 @@ scripts/
     canonical.sh
     makefile-classify.sh
   list-dev-repos.sh
+  migrate-deprecated-hook-comments.py
   normalize-quality-gate.sh
   pii/
     __init__.py
@@ -395,7 +486,6 @@ scripts/
   rewrite-coverage-paths.py
   security_gate_edit.py
   seed-tooling-ecosystem-stories.sh
-  sentry-github-issues.sh
   setup-branch-protection.sh
   setup-org-secrets.sh
   setup/
@@ -574,6 +664,7 @@ templates/
     playwright.config.ts
     tests/
       e2e/
+  eslint.config.js
   feedback/
     README.md
     ReportBugButton.tsx
@@ -610,6 +701,8 @@ templates/
     README.md
     tasks.fullstack.json
     tasks.python.json
+  workflows-oss/
+    enforce-shortcut-link.yml
   workflows-process/
     action-check.yml
     approved-label.yml
@@ -636,6 +729,8 @@ tests/
   scripts/
     __init__.py
     test_apply_docs_generator.py
+    test_ci_action_pinning.py
+    test_claude_plugin_manifest.py
     test_distribute_standards.py
     test_gen_agent_views.py
     test_gen_context_files.py
@@ -643,9 +738,17 @@ tests/
     test_gen_docs_extractors.py
     test_gen_docs_parity.py
     test_gen_docs_readme.py
+    test_quality_gate_baseline_fresh.py
+    test_quality_gate_lint_parser.py
     test_quality_gate_parser.py
+    test_quality_gate_verify_exit.py
+  test_migrate_deprecated_hook_comments.py
+  test_pre_commit_merge_deprecated.py
   test_pre_commit_merge_exclude.py
+  test_pre_commit_merge_python_pin.py
+  test_pre_commit_merge_ruff_install_types.py
   test_pyproject_ruff_merge.py
+uv.lock
 workflows/
   ci-node.yml
   ci-python.yml
@@ -670,12 +773,15 @@ workflows/
 
 ## Key configuration
 
-(not available)
+name: shared-standards
+requires-python: >=3.14
+version: 0.0.0
 
 ## Modules
 
 .claude/_extracted/padam-av/ape/ape_hook.py
 .claude/hooks/format.py
+.claude/hooks/read_guard.py
 conftest.py — Root conftest: ensures repo root is on sys.path so `scripts.*` imports resolve.
 console/standards_console/__init__.py — Local management console for the chrysa shared standards fleet.
 console/standards_console/__main__.py — ``python -m standards_console`` entrypoint.
@@ -713,4 +819,3 @@ scripts/ci_secrets_explicit.py — Replace `secrets: inherit` with the explicit 
 scripts/gen_agent_views.py — Generate the agent views from the canonical standards corpus.
 scripts/gen_context_files.py — Generate the standardised per-repo context files from the repo's own content.
 scripts/gen_context_pack.py
-scripts/gen_docs.py — Generate a repo's reference documentation from its own source (ADR D-0018).
