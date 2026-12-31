@@ -34,7 +34,7 @@ Where an annexe and this file disagree, **this file wins**.
 | `SCM.md`                  | type-driven issues & pull requests · taxonomy & labels · per-type templates · shape gates |
 | `EVENTING.md`             | real-time channels · typed channel contracts · non-blocking bounded buffers · fail-safe external access · delivery semantics · transport-as-adapter |
 | `AI-ORCHESTRATION.md`     | offline/local-first · prefer local over token-consuming remote work · typed tools before free shell · MCP/A2A protocol boundary · ported vector memory/RAG · memory candidates · untrusted active content · gateway identity/mTLS |
-| `TOOLING-ECOSYSTEM.md`    | one truth per tool (Shortcut/Sentry/GitHub/Notion/Slack) · native-before-custom integrations · `sc-<id>` cross-tool thread · canonical journeys · anti-patterns |
+| `TOOLING-ECOSYSTEM.md`    | one truth per tool (Shortcut/Sentry/GitHub/Notion/Discord) · native-before-custom integrations · `sc-<id>` cross-tool thread · canonical journeys · anti-patterns |
 | `GOVERNANCE.md`           | rule identity, maturity ladder, enforcement rollout, sources of truth |
 | `STACK.chrysa.md`         | chrysa's concrete settled stack — the named products/versions implementing the canon's agnostic categories (deliberately NOT tool-agnostic) |
 
@@ -138,6 +138,14 @@ That record deliberately names products; where it and this canon disagree, **thi
   boundaries; external data validated at **runtime** even when typed; contract types
   generated from OpenAPI/AsyncAPI, never hand-copied. One committed lockfile, frozen CI
   installs, no `latest` dependency. Detail: annexe `FRONTEND.md` §1.
+- **TypeScript is linted by the canonical ESLint flat config.** Every TS repo carries
+  `templates/eslint.config.js` at its root: `typescript-eslint` `strictTypeChecked` with
+  `projectService`, plus `no-console`, `no-unreachable` and
+  `@typescript-eslint/no-explicit-any` as errors. These rules replace the deprecated
+  pre-commit-tools console/unreachable/any detectors, which stay only until the repo runs
+  this config. ESLint runs through pnpm (`pnpm exec eslint .`) in CI or pre-push, never
+  through `mirrors-eslint`, which cannot resolve repo-local plugins. Pin TypeScript to
+  6.x until typescript-eslint supports TypeScript 7.
 - **The JS/TS package manager is `pnpm` — `npm` and `yarn` are forbidden.** Every
   Node/TypeScript repo (app, library, workspace, tooling) installs, runs scripts, and
   resolves dependencies with **pnpm**. Concretely: the committed lockfile is
@@ -188,7 +196,9 @@ That record deliberately names products; where it and this canon disagree, **thi
   updates propagate across the app's own tabs and on refocus (see *UI state survives reload &
   focus*). Real-time is **layered over a correct offline/degraded state**, not a substitute for it:
   losing the live channel degrades to the last known state with the API-down banner (FE-050), never
-  to a frozen or lying screen. A surface that shows data a refresh would change is a defect. Detail:
+  to a frozen or lying screen. A live update **never disturbs the interaction in progress**: it does not take focus, clear
+  or overwrite input being edited, drop a selection, jump the scroll position or move a control
+  under the pointer. A surface that shows data a refresh would change is a defect. Detail:
   annexe `FRONTEND.md` FE-080.
 - **A real-time backend has channel contracts and never blocks.** The producer/consumer side of a
   real-time system is governed too: every channel carries a **name and a typed, versioned
@@ -202,6 +212,14 @@ That record deliberately names products; where it and this canon disagree, **thi
 - **Every repo declares its profile and DDD level** (`project_profile`, `ddd_level`,
   `bounded_context`, `standards_version`) — architecture is proportionate to business
   complexity, and small tools are not over-architected. Detail: annexe `ARCHITECTURE-DDD.md`.
+- **Before UI work, read the product's `DESIGN.md` and the specs it links.** Any change to an
+  interface, component, style, navigation, interaction or asset starts from the repository's root
+  `DESIGN.md` (and the detailed specs it links, e.g. `frontend/DESIGN.md`) and keeps them true in
+  the same change. No agent loads a file because of its name: this rule is the pointer, delivered
+  through the generated views, so repository instructions add at most the location of a spec the
+  root file does not already link — never a copy of the contract. A repository without a
+  human-facing surface has no `DESIGN.md`. Detail: *Design system* below and
+  `shared-standards/docs/DESIGN-CONTRACT.md`.
 - **Dark mode** mandatory from V1. **Accessibility** WCAG 2.1 AA — Lighthouse a11y score **≥ 90**,
   full keyboard navigation (Tab/Esc/visible focus), contrast ≥ 4.5:1 (3:1 large text), screen-reader
   tested on critical flows (signup, login, checkout).
@@ -240,6 +258,17 @@ That record deliberately names products; where it and this canon disagree, **thi
   browser `storage` event and re-read on `window` `focus`, so a view opened while hidden
   never shows stale state after the user comes back. A reload that loses the user's place,
   or a change that fails to propagate on focus/reload, is a bug.
+
+- **The interface refreshes on focus, and notifications surface in the tab title.** When the
+  window or tab regains focus (`focus` / `visibilitychange` to `visible`), the interface
+  revalidates its server state, not only its local view state: stale queries are refetched and
+  the live channel is checked and reconnected if it dropped. Notifications (new messages,
+  completed jobs, errors needing attention) are **counted while the site is in the background**:
+  the live channel stays subscribed when the tab is hidden, and unread notifications are
+  accumulated in state rather than dropped or deferred until focus. The unread count is shown in
+  `document.title` as a prefix (e.g. `(3) Portfolio`), updated as it changes and cleared when the
+  user has seen the items. A notification that exists only in the page DOM, or that is lost while
+  the tab is hidden, is a defect.
 - **Notion logging**: every advancement and modification (progress, decisions, state
   changes) is logged in Notion — the single source of truth **for project state**. Run
   `@notion-sync` after any state change; on conflict about project state, Notion wins.
@@ -1220,6 +1249,43 @@ That record deliberately names products; where it and this canon disagree, **thi
 
 ## Design system
 
+**Every product with a human-facing interface keeps a versioned `DESIGN.md` contract.** A
+repository that ships, prototypes or actively builds such a surface — web app, Django Admin
+customisation, native or overlay app, browser/editor extension, interactive TUI, game menu/HUD,
+UI library, configured dashboard — keeps a root `DESIGN.md` started from
+`shared-standards/templates/DESIGN.template.md`. A repository without one needs no placeholder; a retired or
+migrating surface records that status instead of new requirements. The contract:
+
+- **Starts from the product, not an aesthetic** — users, devices, priority tasks, journeys and
+  navigation come first; the visual identity is then chosen for that product and justified (the
+  brand-brief method in `shared-standards/docs/DESIGN-SYSTEM.md`). No uniform dashboard, palette or library is
+  imposed across products. Public `DESIGN.md` catalogues and other references are inspiration
+  only: no third-party logo, proprietary typeface, trade dress or layout is copied.
+- **Owns no token values** — colours, type, spacing, radii, motion and component variants live
+  once, in code (CSS variables, theme files, `@chrysa/ui`, engine assets); `DESIGN.md` links that
+  source and records intent and usage rules. Machine-readable token front matter (the Google
+  `DESIGN.md` format) is allowed only when the file is the declared source and the code tokens
+  are generated from it. A UI library owns a component contract; its consumers keep their own
+  identity and journeys.
+- **Separates facts from intent** — each statement is marked *implemented* (with a source
+  link), *decided* (by whom, when) or *proposed*; known gaps and open choices are listed, never
+  presented as shipped.
+- **Turns "modern and ergonomic" into observable criteria** — the acceptance list of
+  `shared-standards/docs/DESIGN-CONTRACT.md`, adapted to the support: identifiable primary action, predictable
+  navigation, density fitted to the content, explicit forms that keep input after an error,
+  keyboard use with visible focus, understandable action feedback, behaviour across screen or
+  window sizes, functional motion with reduced-motion support, and loading / empty / error /
+  offline / stale-data / reconnect states.
+- **Records asset provenance** — source or generator, author, licence, required attribution,
+  permitted use, formats and location for every font, icon, image and generated asset; assets
+  are served locally where feasible. A generated asset is not assumed free of third-party rights.
+- **Is one entry point** — the root file may link detailed specs kept next to the frontend
+  (`frontend/DESIGN.md`, `web/DESIGN.md`, …); a statement lives in one of them, never both.
+- **Ships proof** — a UI change updates the contract and records what was verified (journey,
+  viewport or window sizes, keyboard, contrast, failure states, reduced motion) and what could
+  not be run. Static lint — `prism-ai-lint` included — checks that the document is well-formed
+  and its references resolve; it does not certify usability, visual quality or accessibility.
+
 Every human-facing surface is built from a shared design system — no ad-hoc style values in
 components. This complements *dark mode + WCAG 2.1 AA* and the `ui-ux` skill.
 
@@ -1248,8 +1314,14 @@ components. This complements *dark mode + WCAG 2.1 AA* and the `ui-ux` skill.
   view boundary through a shared formatter, never by hand per component (mirrors *no code
   duplication*). Identifiers, years, ports, and version numbers are not quantities and are
   never separated.
-- **Standardised motion** — tokenised durations and easing (e.g. 150/250 ms); animation is
-  functional (state transition, feedback), never gratuitous; honours `prefers-reduced-motion`.
+- **Standardised, functional motion** — durations and easing are tokens (e.g. 150/250 ms);
+  motion explains a change (state transition, feedback, arrival of content) and never decorates.
+  Interfaces are **dynamic: content is introduced with a basic entrance effect** — a view, panel,
+  list or newly arrived item appears with a short fade and/or small translate (opacity and
+  transform only, ≤ 250 ms per element, a stagger capped so a group settles within 400 ms). An
+  entrance never delays interactivity, never shifts layout, and is not replayed when content
+  already on screen refreshes. Under `prefers-reduced-motion` (or the platform's reduce-motion
+  setting) it becomes instant or a plain cross-fade. Detail: annexe `FRONTEND.md` FE-053.
 - **Mobile-first responsive** — mobile-first design, breakpoints from tokens, touch targets
   **≥ 44 px**, no fixed widths.
 - **Design ↔ dev handoff contract** — design ships exported tokens, component specs (measures,
@@ -1502,24 +1574,31 @@ except: gh issue create --title "[chrysa] failure" --label "chrysa-error"
 
 ## Observability — error-tracking → GitHub issues (norm)
 
-Every status:dev repo ships an error-tracking project, and **a new error-tracking issue
-automatically opens a GitHub issue** via the error-tracking service's native GitHub integration.
-No relay, no PAT in the repo — the integration owns the link, so an error-tracking issue maps to
-exactly one GitHub issue (no duplicates).
+Every status:dev repo ships an error-tracking project, and every new error-tracking issue ends
+up as exactly one tracked work item. Use the error-tracking service's **native** features first;
+what is native depends on the service plan, so check the plan before building anything.
 
-Mechanism: a per-project error-tracking **issue alert rule** with
-condition `FirstSeenEventCondition` (a new issue is created) and action
-`GitHubCreateTicketAction` targeting `chrysa/<repo>`, labels `sentry`, `bug`.
-Provision it across all projects with
-`shared-standards/scripts/sentry-github-issues.sh` (idempotent, `--dry-run` first).
+On the plan in use (Sentry Developer, verified 2026-11-09), alert actions are **email only**:
+no GitHub, chat, tracker or webhook action, and linking an issue to GitHub or the tracker needs
+a paid plan. The mechanism is therefore:
+
+1. The error-tracking alert emails the owner (default alert rules are enough).
+2. A mail filter routes those emails to the action label (e.g. `1 Action/Dev`), never to spam.
+3. The owner opens the work item by hand when the error matters (tracker story, or GitHub issue
+   labelled `sentry`, `bug`).
+4. Releases and commits are sent to the error-tracking service from CI, so that a commit message
+   `fixes <ISSUE-ID>` resolves the error natively when the release is deployed.
+
+When the plan allows integration alert actions (Sentry Business for automatic GitHub issue
+creation, Team for manual linking and chat alerts), switch to the native action — no relay and no
+custom provisioning script. Decision record: owner decision DEC-V14-134 (2026-11-09).
 
 Per-project activation checklist:
 
 1. Org GitHub integration installed once in the error-tracking service (Settings → Integrations
-   → GitHub) with access to the chrysa repos.
+   → GitHub) with access to the chrysa repos (needed for suspect commits and releases).
 2. The repo has an error-tracking project whose slug matches the repo name.
-3. The auto-issue alert rule exists (run the provisioning script, or add it in
-   Alerts → Create Alert → Issues → action "Create a GitHub issue").
+3. CI sends releases and commits for every deployment.
 4. The GitHub repo has a `sentry` label (CI label sync provides it).
 
 ## Session lifecycle (primer + memory + hindsight)

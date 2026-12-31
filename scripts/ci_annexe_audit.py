@@ -2,7 +2,7 @@
 
 Checks the mechanisable rules of the annexe on every workflow of every repo:
 
-    CI-010  third-party actions pinned by commit SHA
+    CI-010  third-party actions pinned by commit SHA (actions/*: version tag allowed)
     CI-011  internal shared actions pinned by tag, never @main / @master
     CI-020  permissions declared
     CI-021  secrets: inherit banned
@@ -41,6 +41,9 @@ LEDGER = pathlib.Path(__file__).resolve().parent.parent / "compliance" / "branch
 REPORT = pathlib.Path(__file__).resolve().parent.parent / "compliance" / "ci-annexe.json"
 
 INTERNAL = ("chrysa/",)
+# Official GitHub actions may be pinned by version tag, never by branch.
+OFFICIAL = ("actions/",)
+RE_VERSION = re.compile(r"v?\d+(\.\d+){0,2}")
 # Deploy/release pipelines must queue, never cancel — CI-031.
 DEPLOY_HINTS = ("deploy", "release", "publish", "promote", "cd")
 DEFAULT_TIMEOUT = 30
@@ -182,6 +185,8 @@ def action_pin_violations(text: str) -> list[str]:
         if ref.startswith(INTERNAL):
             if not pin.startswith("v"):
                 found.append("CI-011")
+        elif ref.startswith(OFFICIAL) and RE_VERSION.fullmatch(pin):
+            continue
         elif not re.fullmatch(r"[0-9a-f]{40}", pin):
             found.append("CI-010")
     return found
