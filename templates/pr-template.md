@@ -9,6 +9,15 @@ Closes #<!-- issue number -->
 ## Changes
 <!-- List the changes made -->
 
+## Before / after
+<!-- Visible change: same screen, same size, demo data only. Attach images, a GIF or a video. -->
+
+Before:
+
+After:
+
+No visible effect: <!-- or why no capture was possible; otherwise delete this line -->
+
 ## Dependencies
 <!-- List any PRs this depends on (if any). Format: depends on chrysa/REPO#NUMBER -->
 

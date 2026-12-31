@@ -22,6 +22,7 @@ domains:
   stack: Cross-cutting stack
   testing: Testing
 rules:
+  A PR that changes something visible shows it before and after: scm
   A cache is a correctness contract, not a sprinkle of speed: code-quality
   "A compose file is minimal \u2014 declare only what the stack needs, default the rest": containers
   "A floating assistant where it earns its place \u2014 never as decoration": product
