@@ -76,8 +76,11 @@ ______________________________________________________________________
 Full 40-character SHA, with the human version in a trailing comment:
 
 ```yaml
-uses: actions/checkout@08c6903cd8c0fde910a37f88322edcfb5dd907a8 # v5.0.0
+uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
 ```
+
+One exception: GitHub's official `actions/*` may be pinned by version tag
+(`actions/checkout@v7`), never by branch.
 
 A tag is mutable; a branch (`@main`, `@master`) is arbitrary code execution, updated by a third
 party, whenever they choose, with the workflow token in scope. Pinning a *third-party* action
@@ -469,7 +472,7 @@ ______________________________________________________________________
 A workflow change is reviewable against this list in under a minute:
 
 1. Do all jobs declare `permissions:` and `timeout-minutes:`? (CI-020, CI-030)
-2. Third-party actions pinned by SHA, internal by tag — no `@main`? (CI-010, CI-011)
+2. Third-party actions pinned by SHA (`actions/*`: version tag allowed), internal by tag — no `@main`? (CI-010, CI-011)
 3. Are secrets an explicit list rather than `inherit`? (CI-021)
 4. Does any `run:` interpolate untrusted `${{ github.event.* }}`? (CI-022)
 5. Concurrency group present — cancelling on PRs, *not* on deploys? (CI-031)
