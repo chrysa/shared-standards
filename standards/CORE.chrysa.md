@@ -41,17 +41,23 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
 
 ### Frontend & web semantics · `standards/rules/frontend.md`
 - TypeScript is strict by contract
+- TypeScript is linted by the canonical ESLint flat config
 - The JS/TS package manager is `pnpm` — `npm` and `yarn` are forbidden
 - React is a presentation layer, not the domain
 - The frontend says when the backend is unreachable or unstable
 - The frontend is reactive and real-time by default
 - UI state survives reload & focus
+- The interface refreshes on focus, and notifications surface in the tab title
 - Everything is semantic — the markup, the data, and the URLs
 - URL-addressable frontend navigation — mandatory
 
 ### APIs, contracts & real-time · `standards/rules/api.md`
 - A real-time backend has channel contracts and never blocks
 - APIs, SDKs & public contracts follow the `STD-API-001` contract
+
+### Design system · `standards/rules/design.md`
+- Before UI work, read the product's `DESIGN.md` and the specs it links
+- Design system
 
 ### Accessibility · `standards/rules/accessibility.md`
 - Dark mode
@@ -77,6 +83,7 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
 - A session is secured and it expires
 - Every form is a hostile input surface — validate on the server, always
 - Security scanning is a gate, not an afterthought — it runs in pre-commit and in CI
+- Every project owns its own scope and its own credentials — nothing is shared across projects
 
 ### Code quality & anti-patterns · `standards/rules/code-quality.md`
 - No hardcoded constants
@@ -130,9 +137,6 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
 - `.dockerignore` mandatory & exhaustive
 - Healthchecks live in the Dockerfile, and are language-agnostic and native
 - Container-runtime policy
-
-### Design system · `standards/rules/design.md`
-- Design system
 
 ### Developer loop & tooling · `standards/rules/dev-loop.md`
 - Makefile targets

@@ -15,12 +15,18 @@ FROM python:3.14-slim AS base
 ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
     PATH="/opt/venv/bin:$PATH"
 
-# ── builder: install the backend into a venv ───────────────────────────────────
-FROM base AS builder
-RUN python -m venv /opt/venv
-COPY pyproject.toml README.md ./
+# ── builder: install the backend into a venv from the committed uv.lock ────────
+# uv native (UV-STANDARD): same CPython base (trixie), so /opt/venv copies cleanly
+# into the python:3.14-slim production stage.
+FROM ghcr.io/astral-sh/uv:0.13.15-python3.14-trixie-slim AS builder
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 \
+    PATH="/opt/venv/bin:$PATH" \
+    UV_LINK_MODE=copy \
+    UV_NO_CACHE=1 \
+    UV_PROJECT_ENVIRONMENT=/opt/venv
+COPY pyproject.toml uv.lock README.md ./
 COPY standards_console/ ./standards_console/
-RUN pip install --no-cache-dir .
+RUN uv lock --check && uv sync --locked --no-dev --no-editable
 
 # ── production: minimal image, non-root ────────────────────────────────────────
 FROM base AS production
@@ -38,6 +44,6 @@ CMD ["standards-console"]
 
 # ── dev: include dev deps + source for live work ───────────────────────────────
 FROM builder AS dev
-RUN pip install --no-cache-dir -e '.[dev]'
+RUN uv sync --locked --extra dev
 COPY tests/ ./tests/
 CMD ["standards-console"]
