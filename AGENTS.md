@@ -17,5 +17,5 @@ Non-negotiable (domain in backticks):
 - Pre-commit & git hooks (native, via pre-commit.com — never wrapped in make) · `ci-cd`
 - Governance — strategic pillars & ADR format · `governance`
 
-Domains: `standards/rules/{governance,stack,scm,architecture,testing,frontend,api,accessibility,docs,agents,security,code-quality,product,backend-python,data,observability,containers,design,dev-loop,ci-cd,ai-orchestration}.md`
+Domains: `standards/rules/{governance,stack,scm,architecture,testing,frontend,api,design,accessibility,docs,agents,security,code-quality,product,backend-python,data,observability,containers,dev-loop,ci-cd,ai-orchestration}.md`
 <!-- chrysa:standards-agents:end -->
