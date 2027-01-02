@@ -39,22 +39,22 @@ def test_appends_canonical_ignore_table_when_absent(tmp_path: Path) -> None:
     p.write_text('[project]\nname = "x"\n', encoding="utf-8")
     assert M.main([str(p)]) == 0
     ig = _ignores(p.read_text())
-    assert ig["**/tests/**"] == ["PLR2004"]
-    assert ig["**/test_*.py"] == ["PLR2004"]
-    assert ig["**/conftest.py"] == ["PLR2004"]
+    assert ig["**/tests/**"] == ["PLR2004", "T203"]
+    assert ig["**/test_*.py"] == ["PLR2004", "T203"]
+    assert ig["**/conftest.py"] == ["PLR2004", "T203"]
 
 
 def test_merges_into_existing_glob_keeping_other_codes(tmp_path: Path) -> None:
     p = tmp_path / "pyproject.toml"
     p.write_text(
         '[tool.ruff.lint]\nselect = ["E", "PLR2004"]\n\n'
-        '[tool.ruff.lint.per-file-ignores]\n'
+        "[tool.ruff.lint.per-file-ignores]\n"
         '"**/tests/**" = ["S101"]\n"scripts/*.py" = ["T201"]\n',
         encoding="utf-8",
     )
     assert M.main([str(p)]) == 0
     ig = _ignores(p.read_text())
-    assert ig["**/tests/**"] == ["S101", "PLR2004"]  # existing code preserved
+    assert ig["**/tests/**"] == ["S101", "PLR2004", "T203"]  # existing code preserved
     assert ig["scripts/*.py"] == ["T201"]  # unrelated ignore untouched
 
 
@@ -64,13 +64,13 @@ def test_merges_into_existing_multiline_array(tmp_path: Path) -> None:
     p = tmp_path / "pyproject.toml"
     p.write_text(
         '[tool.ruff.lint]\nselect = ["E", "PLR2004"]\n\n'
-        '[tool.ruff.lint.per-file-ignores]\n'
+        "[tool.ruff.lint.per-file-ignores]\n"
         '"**/tests/**" = [\n    "S101",\n    "ARG001",\n]\n',
         encoding="utf-8",
     )
     assert M.main([str(p)]) == 0  # no duplicate-key crash
     ig = _ignores(p.read_text())
-    assert ig["**/tests/**"] == ["S101", "ARG001", "PLR2004"]  # merged in place
+    assert ig["**/tests/**"] == ["S101", "ARG001", "PLR2004", "T203"]  # merged in place
 
 
 def test_is_idempotent(tmp_path: Path) -> None:
@@ -87,13 +87,19 @@ def test_rules_override_without_plr2004_leaves_ignores_alone(tmp_path: Path) -> 
     p = tmp_path / "pyproject.toml"
     p.write_text('[tool.ruff.lint]\nselect = ["E"]\n', encoding="utf-8")
     assert M.main([str(p), "--rules=C901"]) == 0
-    assert "per-file-ignores" not in tomllib.loads(p.read_text())["tool"]["ruff"]["lint"]
+    assert (
+        "per-file-ignores" not in tomllib.loads(p.read_text())["tool"]["ruff"]["lint"]
+    )
 
 
 def test_check_flags_missing_test_ignore(tmp_path: Path) -> None:
     p = tmp_path / "pyproject.toml"
-    p.write_text('[tool.ruff.lint]\nselect = ["ALL"]\n', encoding="utf-8")  # rules covered by ALL
-    assert M.main([str(p), "--check"]) == 1  # but the canonical test-ignore is still missing
+    p.write_text(
+        '[tool.ruff.lint]\nselect = ["ALL"]\n', encoding="utf-8"
+    )  # rules covered by ALL
+    assert (
+        M.main([str(p), "--check"]) == 1
+    )  # but the canonical test-ignore is still missing
 
 
 def _extend_exclude(text: str) -> list:
@@ -112,15 +118,24 @@ def test_extend_exclude_added_when_absent(tmp_path: Path) -> None:
 def test_extend_exclude_merges_into_existing_inline_array(tmp_path: Path) -> None:
     # Existing partial inline array → missing canonical entry appended, existing kept.
     p = tmp_path / "pyproject.toml"
-    p.write_text('[tool.ruff]\nextend-exclude = ["vendor", ".claude"]\n', encoding="utf-8")
+    p.write_text(
+        '[tool.ruff]\nextend-exclude = ["vendor", ".claude"]\n', encoding="utf-8"
+    )
     assert M.main([str(p)]) == 0
     ee = _extend_exclude(p.read_text())
-    assert ee == ["vendor", ".claude", "scripts/quality_gate.py"]  # order preserved, no dup
+    assert ee == [
+        "vendor",
+        ".claude",
+        "scripts/quality_gate.py",
+    ]  # order preserved, no dup
 
 
 def test_extend_exclude_is_idempotent(tmp_path: Path) -> None:
     p = tmp_path / "pyproject.toml"
-    p.write_text('[tool.ruff]\nextend-exclude = [".claude", "scripts/quality_gate.py"]\n', encoding="utf-8")
+    p.write_text(
+        '[tool.ruff]\nextend-exclude = [".claude", "scripts/quality_gate.py"]\n',
+        encoding="utf-8",
+    )
     assert M.main([str(p)]) == 0  # nothing to add
     first = p.read_text()
     assert M.main([str(p)]) == 0
@@ -130,5 +145,28 @@ def test_extend_exclude_is_idempotent(tmp_path: Path) -> None:
 
 def test_check_flags_missing_extend_exclude(tmp_path: Path) -> None:
     p = tmp_path / "pyproject.toml"
-    p.write_text('[tool.ruff]\nline-length = 100\n', encoding="utf-8")
+    p.write_text("[tool.ruff]\nline-length = 100\n", encoding="utf-8")
     assert M.main([str(p), "--check"]) == 1  # canonical excludes missing → drift
+
+
+def test_lot2_codes_replace_deprecated_hooks() -> None:
+    for code in ("T100", "T203", "E722", "B006", "LOG015", "ASYNC251"):
+        assert code in M.CANONICAL_RULES
+
+
+def test_t201_is_deferred_with_a_documented_reason() -> None:
+    assert "T201" not in M.CANONICAL_RULES
+    assert "T201" in M.DELIBERATELY_EXCLUDED
+
+
+def test_rules_override_only_manages_ignores_of_armed_codes(tmp_path: Path) -> None:
+    p = tmp_path / "pyproject.toml"
+    p.write_text('[tool.ruff.lint]\nselect = ["E"]\n', encoding="utf-8")
+    assert M.main([str(p), "--rules=PLR2004"]) == 0
+    ig = _ignores(p.read_text())
+    assert ig["**/tests/**"] == ["PLR2004"]  # T203 not in the override -> not ignored
+
+
+def test_builtins_selector_does_not_hide_missing_async_codes() -> None:
+    data = {"tool": {"ruff": {"lint": {"select": ["A"]}}}}
+    assert M.missing_rules(data, ("ASYNC210", "A001")) == ["ASYNC210"]

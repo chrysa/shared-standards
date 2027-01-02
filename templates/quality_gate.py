@@ -323,10 +323,18 @@ class QualityGate:
         return -1.0
 
     def _parse_warning_count(self, output: str) -> int:
-        match = re.search(r"(\d+)\s+warnings?", output, flags=re.IGNORECASE)
-        if match:
-            return int(match.group(1))
-        return 0
+        """Lint findings, counting both spellings linters use.
+
+        Ruff (and ``make lint``) report ``Found N error(s)`` — never the word
+        "warnings" — so matching only ``N warnings`` parsed every ruff failure to
+        zero and made the Lint metric pass while errors stood. Both the ``warnings``
+        and the ``Found N error(s)`` forms are counted, taking the larger so a
+        report carrying either wording is not undercounted.
+        """
+        warnings = re.search(r"(\d+)\s+warnings?", output, flags=re.IGNORECASE)
+        errors = re.search(r"found\s+(\d+)\s+errors?", output, flags=re.IGNORECASE)
+        counts = [int(m.group(1)) for m in (warnings, errors) if m]
+        return max(counts) if counts else 0
 
     def _parse_error_count(self, output: str) -> int:
         match = re.search(r"(\d+)\s+errors?", output, flags=re.IGNORECASE)
