@@ -122,15 +122,16 @@ carry once the gate is promoted.
 
 Every commit of a pull request is authored and committed by a chrysa identity, and no commit
 message carries assistant attribution: no `Co-authored-by` trailer naming an assistant, no
-`Generated with …` line, no `Claude-Session:` or other session-link trailer. Other co-authors
-(dependabot, the owner's own aliases) are legitimate and stay.
+`Generated with …` line, no `Claude-Session:` or other session-link trailer. A bot that really
+wrote the commit (dependabot) stays. The owner appears under one identity only, the `chrysa`
+account and its noreply address: any other address of the same person is a foreign identity.
 
 The rule binds the **branch commits**, not only the PR body. On a squash-merge GitHub appends a
 `---------` block of `Co-authored-by` lines built from the squashed commits (authors that differ
 from the merger, and their co-author trailers), **whatever the squash-message setting**: the
-`PR_BODY` setting only chooses the text above that block. Verified on 2026-11-08
-(fastapi-autoload#147, see `docs/audits/COMPLIANCE-20261108.md` §5). Canonical merge settings
-stop `COMMIT_MESSAGES` from copying the other lines; they cannot stop this one.
+`PR_BODY` setting only chooses the text above that block. Seen on a real merge on 2026-11-08.
+Canonical merge settings stop `COMMIT_MESSAGES` from copying the other lines; they cannot stop
+this one.
 
 A branch that breaks the rule is cleaned **before** merge: its own commits are recreated with
 the same trees and dates, a chrysa identity, and the trailers removed, then the branch is moved
