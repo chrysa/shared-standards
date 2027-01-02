@@ -20,8 +20,10 @@
 #                              `.chrysa/STANDARDS.md` file left by the previous mechanism.
 #   3.  Shared skills          .claude/skills/*            -> <repo>/.claude/skills/   (managed copies)
 #   4.  Shared agents+commands+workflows templates/claude/{agents,commands,workflows}/* -> <repo>/.claude/
-#                              Layers 3-4 are skipped with --core-only: the chrysa-standards
-#                              Claude Code plugin ships them once, instead of a copy per repo.
+#                              With --core-only the skills, agents and commands are skipped: the
+#                              chrysa-standards Claude Code plugin ships them once, instead of a
+#                              copy per repo. The workflows are still copied: a plugin cannot ship
+#                              them, and the plugin's wf-* commands run them from the repo.
 #   5.  Workflows + lint/quality + pre-commit  -> delegate to apply-repo-standard.sh
 #
 # Managed paths are overwritten on every run. Repo-specific content in CLAUDE.md / AGENTS.md /
@@ -34,7 +36,7 @@
 #   distribute-standards.sh --no-apply <repo_path>   # skip apply-repo-standard.sh delegation
 #   distribute-standards.sh --standards-only <repo>  # only the slim-core standards system + legacy purge
 #   distribute-standards.sh --core-only <repo_path>  # everything except the Claude skills/agents/
-#                                                    # commands/workflows copies (layers 3-4)
+#                                                    # commands copies (the plugin ships them)
 #
 # Exit: 0 ok (or no drift) · 1 drift found (--check) / error · 2 repo absent
 set -uo pipefail
@@ -390,19 +392,19 @@ main() {
     fi
 
     if $CORE_ONLY; then
-        # 3.-4. skipped: the chrysa-standards plugin ships the skills, agents, commands and
-        # workflows. Copies already in the repo are left as they are (removing them is a
-        # separate, per-repo decision).
-        info "Claude skills/agents/commands/workflows copies · skipped (--core-only)"
+        # The chrysa-standards plugin ships the skills, agents and commands. Copies already in
+        # the repo are left as they are (removing them is a separate, per-repo decision).
+        info "Claude skills/agents/commands copies · skipped (--core-only)"
     else
         # 3. Shared skills (managed copies), scoped to the repo's profiles.
         deploy_skills "$SKILLS_SRC" "$repo/.claude/skills" "${REPO_NAME:-$(basename "$repo")}"
 
-        # 4. Shared agents + commands + workflows (managed copies).
+        # 4. Shared agents + commands (managed copies).
         deploy_dir "$AGENTS_SRC" "$repo/.claude/agents"
         deploy_dir "$COMMANDS_SRC" "$repo/.claude/commands"
-        deploy_dir "$WORKFLOWS_SRC" "$repo/.claude/workflows"
     fi
+    # 4. (end) Workflows travel in both modes: the plugin's wf-* commands run them from the repo.
+    deploy_dir "$WORKFLOWS_SRC" "$repo/.claude/workflows"
 
     # 4b. opencode agent config (managed copy — ollama default, claude/chatgpt opt-in).
     deploy_file "$OPENCODE_TPL" "$repo/opencode.json"
@@ -416,6 +418,7 @@ main() {
         local apply="$SCRIPT_DIR/apply-repo-standard.sh" flags=""
         $DRY_RUN && flags="--dry-run"
         $CHECK   && flags="--check"
+        $CORE_ONLY && flags+=" --core-only"
         if [[ -f "$apply" ]]; then
             bash "$apply" $flags "$repo" || { warn "apply-repo-standard returned non-zero"; mark_drift; }
         else

@@ -22,7 +22,7 @@ on:
                 required: false
                 default: false
             core_only:
-                description: 'Do not copy the Claude skills, agents, commands and workflows (the chrysa-standards plugin ships them)'
+                description: 'Do not copy the Claude skills, agents and commands (the chrysa-standards plugin ships them)'
                 type: boolean
                 required: false
                 default: false

@@ -107,13 +107,28 @@ def test_check_reports_drift_on_a_fresh_consumer(consumer: Path) -> None:
     assert check.returncode == 1
 
 
-# The per-repo Claude copies (layers 3-4) that --core-only leaves to the chrysa-standards plugin.
-_CLAUDE_COPIES = {
+# The per-repo Claude copies that --core-only leaves to the chrysa-standards plugin.
+_PLUGIN_COPIES = {
     ".claude/skills": _ROOT / ".claude" / "skills",
     ".claude/agents": _ROOT / "templates" / "claude" / "agents",
     ".claude/commands": _ROOT / "templates" / "claude" / "commands",
-    ".claude/workflows": _ROOT / "templates" / "claude" / "workflows",
 }
+# A plugin cannot ship workflows, and its wf-* commands run them: they travel in both modes.
+_WORKFLOWS = ".claude/workflows"
+_CLAUDE_COPIES = {**_PLUGIN_COPIES, _WORKFLOWS: _ROOT / "templates" / "claude" / "workflows"}
+_ASSETS_HOOK = "claude-assets-present"
+
+
+def _apply(*args: str) -> subprocess.CompletedProcess[str]:
+    """Layer 5 alone, without the CI files."""
+    script = _ROOT / "scripts" / "apply-repo-standard.sh"
+    return subprocess.run(
+        ["bash", str(script), "--no-ci", *args],
+        capture_output=True,
+        text=True,
+        cwd=_ROOT,
+        check=False,
+    )
 
 
 def test_core_only_skips_the_claude_copies(consumer: Path) -> None:
@@ -121,8 +136,10 @@ def test_core_only_skips_the_claude_copies(consumer: Path) -> None:
     result = _run("--core-only", "--no-apply", str(consumer))
     assert result.returncode == 0, result.stderr
     assert "skipped (--core-only)" in result.stdout
-    for rel in _CLAUDE_COPIES:
+    for rel in _PLUGIN_COPIES:
         assert not (consumer / rel).exists(), f"{rel} copied despite --core-only"
+    workflows = {p.name for p in _CLAUDE_COPIES[_WORKFLOWS].glob("*.js")}
+    assert workflows and workflows <= {p.name for p in (consumer / _WORKFLOWS).iterdir()}
 
     # The rules system and the other layers are still delivered.
     claude = (consumer / "CLAUDE.md").read_text(encoding="utf-8")
@@ -140,6 +157,27 @@ def test_core_only_skips_the_claude_copies(consumer: Path) -> None:
     # The skipped copies are not drift for a core-only repo.
     check = _run("--check", "--core-only", "--no-apply", str(consumer))
     assert check.returncode == 0, check.stdout + check.stderr
+
+
+@pytest.mark.parametrize("existing", [None, "repos: []\n"], ids=["no-config", "own-config"])
+def test_core_only_never_installs_the_hook_that_needs_the_copies(
+    consumer: Path, existing: str | None
+) -> None:
+    # The hook fails on every commit when .claude/skills is empty: a repo served by the plugin
+    # would be unable to commit.
+    (consumer / ".git").mkdir()
+    config = consumer / ".pre-commit-config.yaml"
+    for args, installed in ((("--core-only",), False), ((), True)):
+        config.unlink(missing_ok=True)
+        if existing is not None:
+            config.write_text(existing, encoding="utf-8")
+        result = _apply(*args, str(consumer))
+        assert result.returncode == 0, result.stdout + result.stderr
+        text = config.read_text(encoding="utf-8")
+        assert (_ASSETS_HOOK in text) is installed, args
+        assert "claude-agent-frontmatter" in text, "only that hook is left out"
+        check = _apply("--check", *args, str(consumer))
+        assert "pre-commit drift" not in check.stdout, check.stdout + check.stderr
 
 
 def test_default_run_still_copies_the_claude_assets(consumer: Path) -> None:
