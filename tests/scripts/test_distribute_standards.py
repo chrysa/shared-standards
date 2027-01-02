@@ -14,7 +14,9 @@ canon change that is not regenerated, or a bash edit that re-implements renderin
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -178,6 +180,44 @@ def test_core_only_never_installs_the_hook_that_needs_the_copies(
         assert "claude-agent-frontmatter" in text, "only that hook is left out"
         check = _apply("--check", *args, str(consumer))
         assert "pre-commit drift" not in check.stdout, check.stdout + check.stderr
+
+
+_BASELINE = """repos:
+  - repo: https://example.invalid/hooks
+    rev: v1
+    hooks:
+      - id: claude-assets-present
+      - id: claude-agent-frontmatter
+"""
+
+
+def _merge(monkeypatch: pytest.MonkeyPatch, *args: str) -> int:
+    """Run ``scripts/pre-commit-merge.py`` in this process (its name is not importable)."""
+    spec = importlib.util.spec_from_file_location("pcm", _ROOT / "scripts" / "pre-commit-merge.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(sys, "argv", ["pre-commit-merge.py", *args])
+    return module.main()
+
+
+@pytest.mark.parametrize(
+    "skip", [["--skip", _ASSETS_HOOK], [f"--skip={_ASSETS_HOOK}"]], ids=["space", "equals"]
+)
+def test_skip_leaves_one_baseline_hook_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, skip: list[str]
+) -> None:
+    baseline, target = tmp_path / "baseline.yaml", tmp_path / "target.yaml"
+    baseline.write_text(_BASELINE, encoding="utf-8")
+    target.write_text("repos: []\n", encoding="utf-8")
+    files = [str(baseline), str(target)]
+    assert _merge(monkeypatch, *files, "--check", *skip) == 1  # the other hook is missing
+    assert _merge(monkeypatch, *files, "--stacks", "python", *skip) == 0
+    text = target.read_text(encoding="utf-8")
+    assert "claude-agent-frontmatter" in text and _ASSETS_HOOK not in text
+    assert _merge(monkeypatch, *files, "--check", *skip) == 0
+    # Without --skip, or with an empty one, the whole baseline is required.
+    assert _merge(monkeypatch, *files, "--check", "--skip", "") == 1
 
 
 def test_default_run_still_copies_the_claude_assets(consumer: Path) -> None:
