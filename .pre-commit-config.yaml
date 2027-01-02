@@ -65,6 +65,7 @@ repos:
 - hooks:
   # Replaces the deprecated dockerfile-no-latest hook (pre-commit-tools DEPRECATIONS.md):
   # only untagged / :latest base images block, other hadolint findings stay advisory.
+  # The hook names its image without a tag upstream: the entry pins it to the rev (D-0020).
   - args:
     - --error
     - DL3006
@@ -72,6 +73,7 @@ repos:
     - DL3007
     - --failure-threshold
     - error
+    entry: ghcr.io/hadolint/hadolint:v2.15.1 hadolint
     files: (^|/)Dockerfile[^/]*$
     id: hadolint-docker
     types:

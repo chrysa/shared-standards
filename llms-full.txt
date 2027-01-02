@@ -326,6 +326,7 @@ docs/
     D-0016-required-status-checks.md
     D-0017-realtime-first-ui.md
     D-0019-sonarcloud-visibility-mirrors-github.md
+    D-0020-container-pre-commit-hooks.md
   audits/
     COMPLIANCE-20260615.md
     DEEP-INSPECTION-20260615.md

@@ -58,6 +58,14 @@ jobs:
                   uv run --locked ruff check .
                   uv run --locked mypy standards_console
 
+            # CI counterpart of the hadolint-docker hook (D-0020): same rules, image read from the hook.
+            - name: Dockerfile lint
+              working-directory: ${{ github.workspace }}
+              run: |
+                  image="$(grep -oE 'ghcr.io/hadolint/hadolint:[^ ]+' .pre-commit-config.yaml)"
+                  git ls-files -z '*Dockerfile*' | xargs -0 docker run --rm -v "$PWD:/src:ro" -w /src "$image" \
+                    hadolint --error DL3006 --error DL3007 --failure-threshold error
+
             # The agent views (slim CLAUDE.md core, standards/rules/<domain>.md, AGENTS.md,
             # .github/copilot-instructions.md) are generated from standards/STANDARDS.chrysa.md.
             # Regenerate and fail if any committed view drifted (mirrors the agent-views-drift
