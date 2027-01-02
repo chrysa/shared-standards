@@ -28,7 +28,8 @@ package = false
 addopts = "-p no:query_optimizer -p no:django"
 
 [tool.ruff]
-extend-exclude = [".claude", "scripts/quality_gate.py"]
+# plugins/ is a generated copy of .claude/ (scripts/build-claude-plugin.sh): formatting it alone would make it drift.
+extend-exclude = [".claude", "plugins", "scripts/quality_gate.py"]
 
 [tool.ruff.lint]
 select = [
