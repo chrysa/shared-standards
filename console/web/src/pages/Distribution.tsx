@@ -40,9 +40,10 @@ export function Distribution() {
   // Read only when the dialog needs it: this is what tells how many repositories an apply touches.
   const fleet = useQuery({ queryKey: ["fleet"], queryFn: api.fleet, enabled: confirming });
   const run = useMutation({
-    mutationFn: (mode: "check" | "apply") => api.runDistribution(mode, only),
-    onSuccess: (_result, mode) => {
-      if (mode === "check") setCheckedFor(only);
+    mutationFn: (sent: { mode: "check" | "apply"; only: string }) => api.runDistribution(sent.mode, sent.only),
+    // The selection that was sent, not the field: it may have changed while the check was running.
+    onSuccess: (_result, sent) => {
+      if (sent.mode === "check") setCheckedFor(sent.only);
       return qc.invalidateQueries({ queryKey: ["distribution"] });
     },
   });
@@ -60,7 +61,7 @@ export function Distribution() {
           {t("distribution.subset")}
           <Input placeholder="repo-a,repo-b" value={only} onChange={(e) => setOnly(e.target.value)} />
         </label>
-        <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate("check")}>
+        <Button variant="outline" disabled={run.isPending} onClick={() => run.mutate({ mode: "check", only })}>
           {t("distribution.check")}
         </Button>
         <Button disabled={run.isPending} onClick={() => setConfirming(true)}>
@@ -80,7 +81,7 @@ export function Distribution() {
           onCancel={() => setConfirming(false)}
           onConfirm={() => {
             setConfirming(false);
-            run.mutate("apply");
+            run.mutate({ mode: "apply", only });
           }}
         />
       )}

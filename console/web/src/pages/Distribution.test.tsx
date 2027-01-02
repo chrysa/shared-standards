@@ -82,6 +82,42 @@ describe("Distribution apply", () => {
     expect(posts()).toEqual([JSON.stringify({ mode: "apply", only: "beta, old" })]);
   });
 
+  it("counts a check only for the selection that was sent", async () => {
+    let answer = () => {};
+    const sent = { ok: true, status: 200, json: () => Promise.resolve({ ok: true, message: "sent" }) };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn((url: string, init?: RequestInit) =>
+        init?.method === "POST"
+          ? new Promise((resolve) => (answer = () => resolve(sent)))
+          : Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(url === "/api/fleet" ? fleet.body : empty.body) }),
+      ),
+    );
+    render(
+      <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+        <Distribution />
+      </QueryClientProvider>,
+    );
+    const field = screen.getByRole("textbox");
+    fireEvent.change(field, { target: { value: "alpha" } });
+    fireEvent.click(screen.getByRole("button", { name: "Check (dry-run)" }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Check (dry-run)" })).toBeDisabled());
+    fireEvent.change(field, { target: { value: "beta" } }); // while the check of "alpha" is running
+    answer();
+    await screen.findByText("sent");
+
+    const warning = /No check was started for this selection/;
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await screen.findByRole("dialog");
+    expect(screen.getByText(warning)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    fireEvent.change(field, { target: { value: "alpha" } });
+    fireEvent.click(screen.getByRole("button", { name: "Apply" }));
+    await screen.findByRole("dialog");
+    expect(screen.queryByText(warning)).not.toBeInTheDocument();
+  });
+
   it("says the number is unknown when the fleet cannot be read", async () => {
     renderWith({ "/api/distribution": empty, "/api/fleet": { ok: false, body: { detail: "down" } } });
     fireEvent.click(screen.getByRole("button", { name: "Apply" }));
