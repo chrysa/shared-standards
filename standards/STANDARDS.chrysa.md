@@ -1381,10 +1381,10 @@ Every repo carries a `runtime:` field in `repos.yml`, machine-checked by `audit-
   Changelog format, from Conventional Commits — a non-conventional message is silently
   absent from the changelog, which is why the commit convention is a commit-gate hook.
 - **Every repo ships a `CHANGELOG.md`** at its root — a changelog is mandatory, not optional.
-  It is the `git-cliff` output committed at each release (the same content as the GitHub
-  Release body), never hand-edited and never left empty: an `## [Unreleased]` section
-  carries the changes since the last tag. A release that does not update `CHANGELOG.md` is
-  unfinished.
+  It is `git-cliff` output, written by `make changelog` and never by hand: `## [Unreleased]` for
+  the commits since the last tag, then one section per tag. Refresh it in the pull request that
+  brings `develop` to the release branch. The release workflow does not write this file: it
+  only builds the body of the GitHub Release, with the same tool.
 - `GitVersion.yml` and `cliff.toml` are **canonical files** with a single source of truth in
   shared-standards (repo root + byte-identical `templates/` copy). A `repo: local` pre-commit hook
   (`gitversion-canonical-drift`, `cliff-canonical-drift`) blocks drift; `audit-canonical-conformance.sh`
