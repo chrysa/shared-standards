@@ -78,11 +78,6 @@ def _directories(files: list[str]) -> list[str]:
     return sorted(dirs)
 
 
-def _count_under(files: list[str], directory: str) -> int:
-    prefix = directory + "/"
-    return sum(1 for rel in files if rel.startswith(prefix))
-
-
 def detect_structure(root: Path, files: list[str]) -> bool:  # noqa: ARG001
     """Any repo with at least one file has a structure."""
     return bool(files)
@@ -94,12 +89,16 @@ def covers_structure(path: str) -> bool:  # noqa: ARG001
 
 
 def render_structure(root: Path, files: list[str]) -> str:  # noqa: ARG001
-    """Directory table: file count and whether the directory carries a ``README.md``."""
+    """Directory table: whether each directory carries a ``README.md``.
+
+    No file count: two branches that each add a file would write the same total, git would merge
+    them without a conflict, and the page would be wrong on the base branch.
+    """
     present = set(files)
-    rows = ["| Directory | Files | README |", "| --- | ---: | :---: |"]
+    rows = ["| Directory | README |", "| --- | :---: |"]
     for directory in _directories(files):
         has_readme = "yes" if f"{directory}/README.md" in present else "no"
-        rows.append(f"| `{directory}/` | {_count_under(files, directory)} | {has_readme} |")
+        rows.append(f"| `{directory}/` | {has_readme} |")
     if len(rows) == 2:
         return NA + "\n"
     return "\n".join(rows) + "\n"

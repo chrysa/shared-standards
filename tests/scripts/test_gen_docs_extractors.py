@@ -20,13 +20,19 @@ def test_read_source_returns_none_for_missing_and_non_utf8(tmp_path: Path) -> No
     assert x.read_source(tmp_path, "bin.py") is None
 
 
-def test_structure_lists_directories_with_counts_and_readme_flag() -> None:
+def test_structure_lists_directories_with_readme_flag() -> None:
     files = ["README.md", "src/app/a.py", "src/app/README.md", "tests/test_a.py"]
     out = x.render_structure(Path("."), files)
-    assert "| `src/` | 2 | no |" in out
-    assert "| `src/app/` | 2 | yes |" in out
-    assert "| `tests/` | 1 | no |" in out
+    assert "| `src/` | no |" in out
+    assert "| `src/app/` | yes |" in out
+    assert "| `tests/` | no |" in out
     assert out.endswith("\n")
+
+
+def test_structure_does_not_change_when_a_known_directory_gains_a_file() -> None:
+    """A count would drift on almost every change, and merge wrong without a conflict."""
+    files = ["src/app/a.py", "tests/test_a.py"]
+    assert x.render_structure(Path("."), files) == x.render_structure(Path("."), [*files, "src/app/b.py"])
 
 
 def test_structure_is_not_available_when_there_are_no_directories() -> None:

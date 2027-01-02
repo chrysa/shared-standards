@@ -27,7 +27,7 @@ def test_structure_doc_is_generated_for_a_detected_repo(tmp_path: Path) -> None:
     assert STRUCTURE_MD in expected
     assert expected[STRUCTURE_MD].required is False
     assert g.BANNER in expected[STRUCTURE_MD].content
-    assert "| `src/app/` | 1 | no |" in expected[STRUCTURE_MD].content
+    assert "| `src/app/` | no |" in expected[STRUCTURE_MD].content
 
 
 def test_generation_is_a_fixed_point(tmp_path: Path) -> None:
@@ -60,7 +60,8 @@ def test_missing_auto_detected_file_is_not_drift(tmp_path: Path) -> None:
 def test_stale_file_is_drift_once_written(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     g.write_all(root)
-    (root / "src" / "app" / "extra.py").write_text("y = 2\n", encoding="utf-8")
+    (root / "assets").mkdir()
+    (root / "assets" / "logo.svg").write_text("<svg/>\n", encoding="utf-8")
     assert g.drift(root) == [f"stale: {STRUCTURE_MD}"]
 
 
@@ -100,7 +101,7 @@ def test_markers_replace_only_the_block(tmp_path: Path) -> None:
     assert "OLD" not in text
     assert text.startswith("# Arch\n\nintro kept\n\n<!-- chrysa:docs:structure:start -->\n")
     assert text.endswith("<!-- chrysa:docs:structure:end -->\n\noutro kept\n")
-    assert "| `src/app/` | 1 | no |" in text
+    assert "| `src/app/` | no |" in text
     assert g.drift(root) == []
 
 
@@ -120,7 +121,8 @@ def test_main_check_exit_codes(tmp_path: Path) -> None:
     root = _repo(tmp_path)
     assert g.main(["--check"], root=root) == 0
     assert g.main([], root=root) == 0
-    (root / "src" / "app" / "extra.py").write_text("y = 2\n", encoding="utf-8")
+    (root / "assets").mkdir()
+    (root / "assets" / "logo.svg").write_text("<svg/>\n", encoding="utf-8")
     assert g.main(["--check"], root=root) == 1
     assert g.main([], root=root) == 0
     assert g.main(["--check"], root=root) == 0

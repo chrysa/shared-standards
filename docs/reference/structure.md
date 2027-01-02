@@ -2,62 +2,62 @@
 
 # Structure
 
-| Directory | Files | README |
-| --- | ---: | :---: |
-| `.claude/` | 104 | no |
-| `.claude-plugin/` | 1 | no |
-| `.claude/_extracted/` | 5 | no |
-| `.claude/agents/` | 14 | no |
-| `.claude/commands/` | 14 | no |
-| `.claude/config/` | 1 | no |
-| `.claude/hooks/` | 15 | no |
-| `.claude/rules/` | 3 | no |
-| `.claude/skills/` | 42 | no |
-| `.claude/workflows/` | 5 | yes |
-| `.codex/` | 1 | no |
-| `.codex/rules/` | 1 | no |
-| `.github/` | 34 | no |
-| `.github/ISSUE_TEMPLATE/` | 5 | no |
-| `.github/instructions/` | 1 | no |
-| `.github/workflows/` | 19 | no |
-| `.vscode/` | 1 | no |
-| `compliance/` | 7 | no |
-| `console/` | 73 | yes |
-| `console/standards_console/` | 16 | no |
-| `console/tests/` | 11 | no |
-| `console/web/` | 38 | no |
-| `copilot-instructions/` | 7 | no |
-| `docs/` | 45 | no |
-| `docs/adr/` | 17 | no |
-| `docs/audits/` | 6 | no |
-| `docs/plans/` | 2 | no |
-| `docs/specs/` | 3 | no |
-| `docs/superpowers/` | 3 | no |
-| `legal/` | 2 | no |
-| `makefiles/` | 1 | no |
-| `plugins/` | 59 | no |
-| `plugins/chrysa-standards/` | 59 | no |
-| `scripts/` | 76 | no |
-| `scripts/ci/` | 3 | yes |
-| `scripts/lib/` | 2 | no |
-| `scripts/pii/` | 4 | no |
-| `scripts/setup/` | 2 | no |
-| `standards/` | 43 | yes |
-| `standards/annexes/` | 16 | no |
-| `standards/rules/` | 22 | yes |
-| `templates/` | 155 | no |
-| `templates/claude/` | 29 | no |
-| `templates/context-pack/` | 1 | yes |
-| `templates/docs-structure/` | 60 | no |
-| `templates/e2e/` | 4 | yes |
-| `templates/feedback/` | 4 | yes |
-| `templates/github-config/` | 7 | no |
-| `templates/issue-templates/` | 3 | no |
-| `templates/mcp/` | 4 | yes |
-| `templates/vscode/` | 3 | yes |
-| `templates/workflows-oss/` | 1 | no |
-| `templates/workflows-process/` | 11 | no |
-| `tests/` | 29 | no |
-| `tests/pii/` | 7 | no |
-| `tests/scripts/` | 15 | no |
-| `workflows/` | 20 | no |
+| Directory | README |
+| --- | :---: |
+| `.claude/` | no |
+| `.claude-plugin/` | no |
+| `.claude/_extracted/` | no |
+| `.claude/agents/` | no |
+| `.claude/commands/` | no |
+| `.claude/config/` | no |
+| `.claude/hooks/` | no |
+| `.claude/rules/` | no |
+| `.claude/skills/` | no |
+| `.claude/workflows/` | yes |
+| `.codex/` | no |
+| `.codex/rules/` | no |
+| `.github/` | no |
+| `.github/ISSUE_TEMPLATE/` | no |
+| `.github/instructions/` | no |
+| `.github/workflows/` | no |
+| `.vscode/` | no |
+| `compliance/` | no |
+| `console/` | yes |
+| `console/standards_console/` | no |
+| `console/tests/` | no |
+| `console/web/` | no |
+| `copilot-instructions/` | no |
+| `docs/` | no |
+| `docs/adr/` | no |
+| `docs/audits/` | no |
+| `docs/plans/` | no |
+| `docs/specs/` | no |
+| `docs/superpowers/` | no |
+| `legal/` | no |
+| `makefiles/` | no |
+| `plugins/` | no |
+| `plugins/chrysa-standards/` | no |
+| `scripts/` | no |
+| `scripts/ci/` | yes |
+| `scripts/lib/` | no |
+| `scripts/pii/` | no |
+| `scripts/setup/` | no |
+| `standards/` | yes |
+| `standards/annexes/` | no |
+| `standards/rules/` | yes |
+| `templates/` | no |
+| `templates/claude/` | no |
+| `templates/context-pack/` | yes |
+| `templates/docs-structure/` | no |
+| `templates/e2e/` | yes |
+| `templates/feedback/` | yes |
+| `templates/github-config/` | no |
+| `templates/issue-templates/` | no |
+| `templates/mcp/` | yes |
+| `templates/vscode/` | yes |
+| `templates/workflows-oss/` | no |
+| `templates/workflows-process/` | no |
+| `tests/` | no |
+| `tests/pii/` | no |
+| `tests/scripts/` | no |
+| `workflows/` | no |

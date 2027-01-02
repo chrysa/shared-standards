@@ -1,7 +1,7 @@
 # Auto-maintained documentation — design
 
 - **Date**: 2026-10-10
-- **Author**: owner + Claude
+- **Author**: chrysa
 - **Status**: proposed (awaiting review)
 - **Canon repo**: `chrysa/shared-standards`
 
@@ -46,9 +46,9 @@ code, and a deterministic gate fails when it has drifted.** Prose stays human-wr
 
 ### 1. Components
 
-- `templates/gen_docs.py`, distributed to each repo's `scripts/` by
-  `distribute-standards.sh`, exactly like `gen_context_files.py`. It is a **sibling**, not
-  an extension of that file, so each script keeps a single responsibility.
+- `scripts/gen_docs.py` and `scripts/gen_docs_extractors.py`. They are a **sibling**, not an
+  extension, of `gen_context_files.py`, so each script keeps a single responsibility. They are
+  distributed the same way, but only after the pilots (see Rollout).
 - **Extractors**, one module per concern, each exposing `detect(root) -> bool` and
   `render(root) -> str`:
 
@@ -106,8 +106,8 @@ never to a differing output.
 
 ### 4. Canon rule and decision record
 
-- Edit the rule in `standards/STANDARDS.chrysa.md` (the canon), then run
-  `make gen-agent-views` so `standards/rules/docs.md`, `CORE.chrysa.md`, `AGENTS.md` and the
+- Once the pilots have passed, edit the rule in `standards/STANDARDS.chrysa.md` (the canon),
+  then run `make gen-agent-views` so `standards/rules/docs.md`, `CORE.chrysa.md`, `AGENTS.md` and the
   Copilot view are regenerated. These generated files are **never hand-edited**.
 - The rule changes from "docs are updated in the same PR" (human duty) to: reference docs are
   generated and drift-gated; prose is human and covered by the warning; the lockstep duty
@@ -124,10 +124,9 @@ never to a differing output.
 ### 5. Rollout
 
 1. Dogfood in `shared-standards` (repo #1).
-2. Pilots, one per stack: `devtool` (FastAPI + React), `django-migration-analyzer`
-   (Django), `logos` (library, no recognised stack, proves the empty path).
-3. Distribute `gen_docs.py` and the hook with `distribute-standards.sh`. Per repo, the first
-   PR generates the initial docs; the hook becomes active in that repo only once those docs
+2. Pilots, one per stack, chosen among the active projects: FastAPI + React, Django, and a
+   repo with no recognised stack, which proves the empty path.
+3. Distribute the script pair, the hook and the canon rule together. Per repo, the first PR generates the initial docs; the hook becomes active in that repo only once those docs
    are committed, so a repo is never blocked by a drift it has not yet had the chance to
    fix.
 
@@ -143,16 +142,13 @@ never to a differing output.
 
 ## Risks and open points
 
-- **GitHub Actions is currently unavailable** (billing). The design does not depend on it:
-  pre-commit is the primary gate. The release replay cannot be verified until Actions runs.
+- **GitHub Actions may be unavailable.** The design does not depend on it: pre-commit is the
+  primary gate.
 - **AST extraction is incomplete by nature** (dynamic routers, `include_router` prefixes,
   generated models). The extractor must report what it could not resolve instead of guessing;
   the documented limit is part of the generated block.
 - **Folder-README rule scope**: the hook flags new directories only. Whether it should also
-  cover moved directories is left to the plan.
+  cover moved directories is open.
 - **Which docs a repo must carry** (README, ARCHITECTURE, data model, routes, component
   inventory) comes from the canon's required-files list; this spec does not change that list.
-- **Final kill-test threshold** is a proposal until the ADR is written.
-- **Plan phasing**: the implementation plan may deliver this in slices (core + `structure` +
-  gate first, then `routes`, `data-model`, `components`), each independently shippable and
-  each gated by the dogfood before the next.
+- **Final kill-test threshold**: set by ADR D-0018.

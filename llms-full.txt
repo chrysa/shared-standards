@@ -347,8 +347,6 @@ docs/
     spec-v1.md
     standards-mcp.md
   superpowers/
-    plans/
-      2026-10-10-auto-maintained-docs.md
     specs/
       2026-09-25-opencode-multiprovider-fleet-design.md
       2026-10-10-auto-maintained-docs-design.md
@@ -671,8 +669,6 @@ templates/
     consoleTail.ts
     feedback_router.py
   gen_context_files.py
-  gen_docs.py
-  gen_docs_extractors.py
   github-config/
     actionlint.yaml
     auto_assign.yml
@@ -728,7 +724,6 @@ tests/
     test_scanner.py
   scripts/
     __init__.py
-    test_apply_docs_generator.py
     test_ci_action_pinning.py
     test_claude_plugin_manifest.py
     test_distribute_standards.py
@@ -736,7 +731,6 @@ tests/
     test_gen_context_files.py
     test_gen_docs.py
     test_gen_docs_extractors.py
-    test_gen_docs_parity.py
     test_gen_docs_readme.py
     test_quality_gate_baseline_fresh.py
     test_quality_gate_lint_parser.py
