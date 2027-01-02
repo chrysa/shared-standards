@@ -152,7 +152,7 @@ _GITNEXUS_NO_END = (
 
 
 def test_gitnexus_block_without_end_marker_stops_at_the_managed_block(consumer: Path) -> None:
-    # Fleet case (dev-nexus, floating-agent): the end marker and the last table rows were cut,
+    # Seen in the fleet: the end marker and the last table rows were cut,
     # and the managed agents block follows. The block ends at that managed marker.
     agents_md = consumer / "AGENTS.md"
     start, end = _MARKERS["agents"]

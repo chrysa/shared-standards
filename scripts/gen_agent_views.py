@@ -343,8 +343,7 @@ def _agents_view() -> str:
         "",
         "> Always-on summary of the canon `standards/STANDARDS.chrysa.md`. Every canon rule "
         "applies, not only these. Full rule index: the `chrysa:standards` block of "
-        "`CLAUDE.md`. Detail, on demand: the `chrysa-standards` skill, or "
-        "`standards/rules/<domain>.md`.",
+        "`CLAUDE.md`. Detail, on demand: `standards/rules/<domain>.md`.",
         "",
         "Non-negotiable (domain in backticks):",
     ]

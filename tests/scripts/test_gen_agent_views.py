@@ -157,7 +157,7 @@ class TestAgentsSummary:
         agents = g._agents_view()
         assert len(agents.encode("utf-8")) < 2500
         assert len(agents.encode("utf-8")) * 3 < len(g._copilot_view().encode("utf-8"))
-        assert "`chrysa-standards` skill" in agents
+        assert "`DESIGN.md`" in agents  # an agent that reads only the summary still starts UI work from it
         assert "`standards/rules/<domain>.md`" in agents
         assert len(g._load_summary()) <= 15
 

@@ -130,6 +130,7 @@ sections:
 summary:
 - Agent actions are governed
 - An agent writes only where the owner owns
+- "Before UI work, read the product's `DESIGN.md` and the specs it links"
 - "Branch model — `main` is production, `develop` is the workspace"
 - Commits
 - "Cross-cutting stack (settled ADRs — do not relitigate)"

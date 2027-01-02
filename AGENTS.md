@@ -1,7 +1,7 @@
 <!-- chrysa:standards-agents:start · generated · DO NOT EDIT -->
 # chrysa standards — summary (generated)
 
-> Always-on summary of the canon `standards/STANDARDS.chrysa.md`. Every canon rule applies, not only these. Full rule index: the `chrysa:standards` block of `CLAUDE.md`. Detail, on demand: the `chrysa-standards` skill, or `standards/rules/<domain>.md`.
+> Always-on summary of the canon `standards/STANDARDS.chrysa.md`. Every canon rule applies, not only these. Full rule index: the `chrysa:standards` block of `CLAUDE.md`. Detail, on demand: `standards/rules/<domain>.md`.
 
 Non-negotiable (domain in backticks):
 - Cross-cutting stack (settled ADRs — do not relitigate) · `stack`
@@ -9,6 +9,7 @@ Non-negotiable (domain in backticks):
 - Commits: Conventional Commits (`feat`, `fix`, `chore`, `docs`, `refactor`, `test`, `ci`). · `scm`
 - Branch model — `main` is production, `develop` is the workspace · `scm`
 - Tests: pytest only · `testing`
+- Before UI work, read the product's `DESIGN.md` and the specs it links · `design`
 - Agent actions are governed · `agents`
 - An agent writes only where the owner owns · `agents`
 - Security scanning is a gate, not an afterthought — it runs in pre-commit and in CI · `security`
