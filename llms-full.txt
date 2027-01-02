@@ -32,6 +32,21 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     security-auditor.md
     standards-drift-auditor.md
     test-runner.md
+  commands/
+    adr-new.md
+    commit.md
+    custom-init.md
+    help-commands.md
+    issue.md
+    reviewpr.md
+    test.md
+    wf-bugfix.md
+    wf-decision.md
+    wf-feature.md
+    wf-fleet-sweep.md
+    wf-issue.md
+    wf-pr-review.md
+    wf-release-lib.md
   config/
     hooks-config.json
   hooks/
@@ -131,6 +146,15 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     verification-loop/
       SKILL.md
   thresholds.json
+  workflows/
+    README.md
+    bugfix.js
+    feature.js
+    fleet-sweep.js
+    pr-review.js
+.codex/
+  rules/
+    prism-ai-lint.rules
 .editorconfig
 .env.example
 .gitattributes
@@ -189,6 +213,7 @@ CLAUDE.md
 CODEOWNERS
 CONTRIBUTING.md
 DECISIONS.md
+DESIGN.md
 GitVersion.yml
 LICENSE
 Makefile
@@ -249,6 +274,7 @@ console/
     pnpm-workspace.yaml
     postcss.config.js
     src/
+      App.test.tsx
       App.tsx
       api/
       components/
@@ -271,6 +297,7 @@ copilot-instructions/
   python-library.md
   react19.md
 docs/
+  DESIGN-CONTRACT.md
   DESIGN-SYSTEM.md
   INTERFACE-REVIEW-LEDGER.md
   MAKEFILE-STANDARD.md
@@ -298,6 +325,7 @@ docs/
     D-0015-python-version-freeze.md
     D-0016-required-status-checks.md
     D-0017-realtime-first-ui.md
+    D-0019-sonarcloud-visibility-mirrors-github.md
   audits/
     COMPLIANCE-20260615.md
     DEEP-INSPECTION-20260615.md
@@ -432,6 +460,7 @@ scripts/
     canonical.sh
     makefile-classify.sh
   list-dev-repos.sh
+  migrate-deprecated-hook-comments.py
   normalize-quality-gate.sh
   pii/
     __init__.py
@@ -448,7 +477,6 @@ scripts/
   rewrite-coverage-paths.py
   security_gate_edit.py
   seed-tooling-ecosystem-stories.sh
-  sentry-github-issues.sh
   setup-branch-protection.sh
   setup-org-secrets.sh
   setup/
@@ -627,6 +655,7 @@ templates/
     playwright.config.ts
     tests/
       e2e/
+  eslint.config.js
   feedback/
     README.md
     ReportBugButton.tsx
@@ -688,15 +717,22 @@ tests/
     test_scanner.py
   scripts/
     __init__.py
+    test_ci_action_pinning.py
     test_claude_plugin_manifest.py
     test_distribute_standards.py
     test_gen_agent_views.py
     test_gen_context_files.py
     test_quality_gate_baseline_fresh.py
+    test_quality_gate_lint_parser.py
     test_quality_gate_parser.py
     test_quality_gate_verify_exit.py
+  test_migrate_deprecated_hook_comments.py
+  test_pre_commit_merge_deprecated.py
   test_pre_commit_merge_exclude.py
+  test_pre_commit_merge_python_pin.py
+  test_pre_commit_merge_ruff_install_types.py
   test_pyproject_ruff_merge.py
+uv.lock
 workflows/
   ci-node.yml
   ci-python.yml
@@ -721,7 +757,9 @@ workflows/
 
 ## Key configuration
 
-(not available)
+name: shared-standards
+requires-python: >=3.14
+version: 0.0.0
 
 ## Modules
 

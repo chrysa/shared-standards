@@ -13,6 +13,15 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
   generated from OpenAPI/AsyncAPI, never hand-copied. One committed lockfile, frozen CI
   installs, no `latest` dependency. Detail: annexe `FRONTEND.md` §1.
 
+- **TypeScript is linted by the canonical ESLint flat config.** Every TS repo carries
+  `templates/eslint.config.js` at its root: `typescript-eslint` `strictTypeChecked` with
+  `projectService`, plus `no-console`, `no-unreachable` and
+  `@typescript-eslint/no-explicit-any` as errors. These rules replace the deprecated
+  pre-commit-tools console/unreachable/any detectors, which stay only until the repo runs
+  this config. ESLint runs through pnpm (`pnpm exec eslint .`) in CI or pre-push, never
+  through `mirrors-eslint`, which cannot resolve repo-local plugins. Pin TypeScript to
+  6.x until typescript-eslint supports TypeScript 7.
+
 - **The JS/TS package manager is `pnpm` — `npm` and `yarn` are forbidden.** Every
   Node/TypeScript repo (app, library, workspace, tooling) installs, runs scripts, and
   resolves dependencies with **pnpm**. Concretely: the committed lockfile is
@@ -66,7 +75,9 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
   updates propagate across the app's own tabs and on refocus (see *UI state survives reload &
   focus*). Real-time is **layered over a correct offline/degraded state**, not a substitute for it:
   losing the live channel degrades to the last known state with the API-down banner (FE-050), never
-  to a frozen or lying screen. A surface that shows data a refresh would change is a defect. Detail:
+  to a frozen or lying screen. A live update **never disturbs the interaction in progress**: it does not take focus, clear
+  or overwrite input being edited, drop a selection, jump the scroll position or move a control
+  under the pointer. A surface that shows data a refresh would change is a defect. Detail:
   annexe `FRONTEND.md` FE-080.
 
 - **UI state survives reload & focus** — human-facing surfaces persist their navigation
@@ -78,6 +89,17 @@ Canonical source of truth is the canon; edit there, then run `make gen-agent-vie
   browser `storage` event and re-read on `window` `focus`, so a view opened while hidden
   never shows stale state after the user comes back. A reload that loses the user's place,
   or a change that fails to propagate on focus/reload, is a bug.
+
+- **The interface refreshes on focus, and notifications surface in the tab title.** When the
+  window or tab regains focus (`focus` / `visibilitychange` to `visible`), the interface
+  revalidates its server state, not only its local view state: stale queries are refetched and
+  the live channel is checked and reconnected if it dropped. Notifications (new messages,
+  completed jobs, errors needing attention) are **counted while the site is in the background**:
+  the live channel stays subscribed when the tab is hidden, and unread notifications are
+  accumulated in state rather than dropped or deferred until focus. The unread count is shown in
+  `document.title` as a prefix (e.g. `(3) Portfolio`), updated as it changes and cleared when the
+  user has seen the items. A notification that exists only in the page DOM, or that is lost while
+  the tab is hidden, is a defect.
 
 - **Everything is semantic — the markup, the data, and the URLs.** A surface must be
   understandable by a machine that never sees the pixels: a screen reader, a crawler, an
