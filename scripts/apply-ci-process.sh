@@ -263,9 +263,10 @@ deploy_one() {
         local src="$CFG_TEMPLATES/$cfg"
         local dest="$repo/.github/$cfg"
 
-        # Gap-aware: a repo's labels/labeler/auto-assign config is hand-tuned;
-        # only deploy when missing.
-        if [[ -f "$dest" ]]; then
+        # Gap-aware: a repo's labels and labeler config is hand-tuned, so it is only
+        # deployed when missing. auto_assign.yml is not: every repo carries the same
+        # file, and the accounts it names have to follow this template.
+        if [[ -f "$dest" ]] && { [[ "$cfg" != "auto_assign.yml" ]] || cmp -s "$src" "$dest"; }; then
             info ".github/$cfg exists → preserved"
             continue
         fi
@@ -277,7 +278,7 @@ deploy_one() {
 
         cp "$src" "$dest"
     done
-    ok "github-config copié (manquants seulement)"
+    ok "github-config copié (manquants, et auto_assign.yml remis au modèle)"
 
     # ─── Tier 2 : dependabot ────────────────
     generate_dependabot "$repo" "$stacks"
