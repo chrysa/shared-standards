@@ -9,6 +9,7 @@
 from __future__ import annotations
 
 import json
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -22,7 +23,17 @@ BUGFIX_COPIES = (
     ROOT / ".claude" / "workflows" / "bugfix.js",
 )
 
-BROAD_ALLOW = {"Bash(python -m pytest *)", "Bash(mypy *)", "Bash(make test *)"}
+BROAD_ALLOW = {
+    "Bash(python -m pytest *)",
+    "Bash(mypy *)",
+    "Bash(make test *)",
+    # the same commands behind the rtk wrapper
+    "Bash(rtk pytest *)",
+    "Bash(rtk python -m pytest *)",
+    "Bash(rtk mypy *)",
+    "Bash(rtk uv run pytest *)",
+    "Bash(rtk uv run mypy *)",
+}
 REQUIRED_ASK = {
     "Bash(make test *)",
     "Bash(python -m pytest *-p*)",
@@ -32,6 +43,13 @@ REQUIRED_ASK = {
     "Bash(mypy *-p*)",
     "Bash(mypy *-c*)",
     "Bash(mypy *--config-file*)",
+    "Bash(rtk *pytest *-p*)",
+    "Bash(rtk *pytest *-c*)",
+    "Bash(rtk *pytest *--basetemp*)",
+    "Bash(rtk *pytest *--config-file*)",
+    "Bash(rtk *mypy *-p*)",
+    "Bash(rtk *mypy *-c*)",
+    "Bash(rtk *mypy *--config-file*)",
 }
 
 
@@ -69,6 +87,32 @@ def test_bugfix_marks_root_cause_as_untrusted(path: Path) -> None:
     assert "${rootCause.reproTest}" not in text
     assert "Root cause (${UNTRUSTED}): ${JSON.stringify(rootCause)}" in text
     assert text.count("${ROOT_CAUSE} ${UNTRUSTED_WARNING}") == 2  # Fix + Verify prompts
+
+
+def test_bugfix_path_check_accepts_a_test_that_git_does_not_track_yet(tmp_path: Path) -> None:
+    # The scenario asks for a regression test, usually a new file, then checks its path.
+    command = re.search(r"git ls-files ([^$]*?) -- \$", BUGFIX_COPIES[0].read_text(encoding="utf-8"))
+    assert command, "the path check is gone"
+
+    def known(*paths: str) -> bool:
+        git = ["git", "-C", str(tmp_path), "ls-files", *command[1].split(), "--", *paths]
+        return subprocess.run(git, capture_output=True, check=False).returncode == 0
+
+    subprocess.run(["git", "init", "-q", str(tmp_path)], check=True)
+    for name in ("app.py", "test_new.py", "ignored.py"):
+        (tmp_path / name).write_text("", encoding="utf-8")
+    (tmp_path / ".gitignore").write_text("ignored.py\n", encoding="utf-8")
+    subprocess.run(["git", "-C", str(tmp_path), "add", "app.py"], check=True)
+    assert known("app.py", "test_new.py")
+    assert not known("app.py", "absent.py")
+    assert not known("app.py", "ignored.py")
+
+
+@pytest.mark.parametrize("path", BUGFIX_COPIES, ids=lambda p: str(p.relative_to(ROOT)))
+def test_bugfix_stops_when_the_fix_was_refused(path: Path) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert "schema: FIX_SCHEMA" in text
+    assert text.index("if (!fix || !fix.applied)") < text.index("phase('Verify')")
 
 
 _NODE_HARNESS = r"""

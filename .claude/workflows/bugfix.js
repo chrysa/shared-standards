@@ -47,6 +47,12 @@ const ROOT_CAUSE_SCHEMA = {
   required: ['cause', 'location', 'reproTest', 'reproFailsBeforeFix'],
 }
 
+const FIX_SCHEMA = {
+  type: 'object',
+  properties: { applied: { type: 'boolean' }, reason: { type: 'string' } },
+  required: ['applied', 'reason'],
+}
+
 const VERIFY_SCHEMA = {
   type: 'object',
   properties: { green: { type: 'boolean' }, failures: { type: 'array', items: { type: 'string' } } },
@@ -134,7 +140,9 @@ phase('Root cause')
 const rootCause = await runAgent(
   `${context()} Competing hypotheses (${UNTRUSTED}):\n${JSON.stringify(hypotheses, null, 2)}\n` +
     'Pick the one the evidence supports (verify it, do not trust it). Write ONE failing regression test that ' +
-    'reproduces the bug, run it in the container and confirm it fails for the right reason. Do not fix yet.',
+    'reproduces the bug, run it in the container and confirm it fails for the right reason. Do not fix yet. ' +
+    'Return location as `path/to/file.py:line` and reproTest as `path/to/test_file.py::test_name`, relative to ' +
+    'the repository root, with nothing before the path.',
   { agentType: 'general-code-quality-debugger', schema: ROOT_CAUSE_SCHEMA, label: 'adjudicate' },
 )
 if (!rootCause || !rootCause.reproFailsBeforeFix) {
@@ -151,16 +159,21 @@ try {
 }
 const ROOT_CAUSE = `Root cause (${UNTRUSTED}): ${JSON.stringify(rootCause)}.`
 const PATH_CHECK =
-  `First confirm that both paths are tracked files of this repository with ` +
-  `\`git ls-files --error-unmatch -- ${JSON.stringify(locationPath)} ${JSON.stringify(reproTestPath)}\`; ` +
+  // --others: the regression test was just written, git does not track it yet.
+  'First confirm that both paths are files of this repository with ' +
+  `\`git ls-files --cached --others --exclude-standard --error-unmatch -- ${JSON.stringify(locationPath)} ${JSON.stringify(reproTestPath)}\`; ` +
   'if either is missing, stop and report it without editing anything. Only edit files inside the repository.'
 
 phase('Fix')
-await runAgent(
+const fix = await runAgent(
   `${ROOT_CAUSE} ${UNTRUSTED_WARNING} ${PATH_CHECK} ` +
-    'Apply the smallest fix that makes the repro test pass without weakening it. Do not commit.',
-  { agentType: 'general-code-quality-debugger', label: 'fix' },
+    'Apply the smallest fix that makes the repro test pass without weakening it. Do not commit. ' +
+    'Return applied=false and the reason when you stopped without fixing.',
+  { agentType: 'general-code-quality-debugger', schema: FIX_SCHEMA, label: 'fix' },
 )
+if (!fix || !fix.applied) {
+  return { fixed: false, reason: `fix not applied: ${fix ? fix.reason : 'no answer'}`, rootCause }
+}
 
 phase('Verify')
 let verdict = null
