@@ -376,6 +376,11 @@ plugins/
       wf-issue.md
       wf-pr-review.md
       wf-release-lib.md
+    hooks/
+      hooks.json
+      pre-compact.sh
+      read_guard.py
+      session-context.sh
     skills/
       accessibility/
       adr-new/
@@ -793,6 +798,7 @@ console/tests/test_github_gateway.py
 console/tests/test_manifest.py
 console/tests/test_mcp_server.py — Tool-level tests for the standards MCP server (handlers called directly).
 console/tests/test_rules_reader.py — Unit tests for the standards rules reader (offline fixtures).
+plugins/chrysa-standards/hooks/read_guard.py
 scripts/__init__.py — Scripts package — enables importable modules under scripts/.
 scripts/check-repos-archived-drift.py
 scripts/check_domains_drift.py — Drift gate: the GV-015 prose table and standards/domains.yaml are one source.
@@ -802,4 +808,3 @@ scripts/ci_pin_actions_sha.py — Pin third-party GitHub Actions by commit SHA (
 scripts/ci_secrets_explicit.py — Replace `secrets: inherit` with the explicit list the callee actually declares (CI-021).
 scripts/gen_agent_views.py — Generate the agent views from the canonical standards corpus.
 scripts/gen_context_files.py — Generate the standardised per-repo context files from the repo's own content.
-scripts/gen_context_pack.py
