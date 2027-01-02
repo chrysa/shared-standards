@@ -15,6 +15,7 @@
     "D-0015-python-version-freeze.md",
     "D-0016-required-status-checks.md",
     "D-0017-realtime-first-ui.md",
+    "D-0018-auto-maintained-reference-docs.md",
     "D-0019-sonarcloud-visibility-mirrors-github.md"
   ],
   "contracts": [
