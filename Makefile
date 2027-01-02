@@ -37,6 +37,11 @@ context-files-report: ## ADR D-0012 kill-test tally (generated sizes + generator
 	@echo "  total:      $$(git log --oneline -- scripts/gen_context_files.py | wc -l | tr -d ' ')"
 	@echo "  last 28d:   $$(git log --oneline --since='28 days ago' -- scripts/gen_context_files.py | wc -l | tr -d ' ')"
 
+# git-cliff output (cliff.toml), refreshed in the pull request that brings develop to main.
+.PHONY: changelog
+changelog: ## Regenerate CHANGELOG.md from the Conventional Commits
+	uvx git-cliff@2.14.2 --output CHANGELOG.md
+
 dev:
 	@echo "No dev server — shared-standards is a documentation-only repo"
 

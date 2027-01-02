@@ -152,6 +152,7 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     feature.js
     fleet-sweep.js
     pr-review.js
+.cliffignore
 .codex/
   rules/
     prism-ai-lint.rules
