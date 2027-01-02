@@ -218,6 +218,10 @@ concurrency:
     cancel-in-progress: true
 ```
 
+A workflow whose jobs only call reusable workflows is exempt: the called workflow owns its
+group. Both sides see the same `github.workflow`, so declaring the same group twice makes
+GitHub cancel the run as a deadlock.
+
 Superseded runs are cancelled. **Deploy and release workflows use the same grouping with
 `cancel-in-progress: false`** — cancelling a deployment mid-flight is worse than queueing it.
 
