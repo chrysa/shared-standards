@@ -338,6 +338,16 @@ docs/
     standards-mcp.md
   reference/
     github-inspiration.md
+  reviews/
+    captures/
+      console-apres-appliquer.png
+      console-apres-flotte.png
+      console-apres-panne.png
+      console-apres-standard.png
+      console-avant-appliquer.png
+      console-avant-flotte.png
+      console-avant-panne.png
+      console-avant-standard.png
   specs/
     sonar-coverage-config.md
     spec-v1.md

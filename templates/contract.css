@@ -51,6 +51,7 @@
   --signal: #15803d;
   --warning: #b45309;
   --danger: #dc2626;
+  --ring: #0e0e10;        /* own value: the light --accent is only 1.5:1 on --bg, focus needs >=3:1 */
 }
 
 /*
