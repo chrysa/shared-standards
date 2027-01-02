@@ -136,14 +136,16 @@ Three rules keep the order checkable:
   earlier tag of that repository; otherwise Dependabot and `pre-commit autoupdate` never
   offer it.
 
-Verification before tagging `shared-standards` (step 3) — each command prints one line, the
-new tag:
+Verification before tagging `shared-standards` (step 3) — each command prints one line: the new
+tag, after the number of places that use it. A second line, or `main`, is a pin left behind:
 
 ```bash
-git grep -hoE 'chrysa/github-actions[^@ ]*@[^ ]+' -- .github templates workflows scripts \
-  | sed 's/.*@//' | sort | uniq -c
-git grep -hE -A1 'repo: https://github.com/chrysa/pre-commit-tools' \
-  -- .pre-commit-config.yaml templates | grep -oE 'rev: [^ ]+' | sort | uniq -c
+git grep -hoE '(uses: *|ACTION_REF = )"?chrysa/github-actions[^@ ]*@[A-Za-z0-9._-]+' \
+  -- .github templates workflows scripts | sed 's/.*@//' | sort | uniq -c
+{ git grep -hE -A1 'repo: https://github.com/chrysa/pre-commit-tools' \
+    -- .pre-commit-config.yaml templates | grep -oE 'rev: [^ ]+'
+  git grep -hoE 'pre-commit-tools\.git@[A-Za-z0-9._-]+' \
+    -- .github templates workflows scripts; } | sed 's/.*[@ ]//' | sort | uniq -c
 ```
 
 For the fleet (step 4), `scripts/github_actions_pin.py` (audit mode) lists the repositories
