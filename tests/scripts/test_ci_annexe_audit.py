@@ -3,8 +3,8 @@
 Two fleet incidents are locked in here:
 
 * the CI-030 rebuild dropped every top-level key written after `jobs:`. On a key-sorted
-  workflow that is `name:`, `on:` and `permissions:`, so the patched workflows of
-  genealogy-validator, audit-platform and chrysa-lib lost their triggers;
+  workflow that is `name:`, `on:` and `permissions:`, so the patched workflows lost their
+  triggers;
 * the CI-031 rule added `${{ github.workflow }}-${{ github.ref }}` to workflows that only
   call a chrysa/github-actions workflow, which declares the same group: GitHub then cancels
   every run ("Canceling since a deadlock was detected for concurrency group").

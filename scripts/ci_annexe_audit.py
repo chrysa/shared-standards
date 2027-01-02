@@ -201,11 +201,11 @@ def only_reusable_calls(text: str) -> bool:
 def needs_concurrency(text: str) -> bool:
     """CI-031: a PR-triggered workflow without a concurrency group.
 
-    A workflow whose jobs only call reusable workflows is exempt. In a called workflow
-    `github.workflow` is the caller's name, so a caller group
-    `${{ github.workflow }}-${{ github.ref }}` equals the group the chrysa/github-actions
-    workflow already declares, and GitHub cancels the run at start-up ("Canceling since a
-    deadlock was detected for concurrency group"). The called workflow owns its group.
+    A workflow whose jobs only call reusable workflows is exempt: the called workflow owns
+    its group. In a called workflow `github.workflow` is the caller's name, so the same
+    expression on both sides gives the same group, and GitHub cancels the run at start-up
+    ("Canceling since a deadlock was detected for concurrency group"). chrysa/github-actions
+    declared that very group up to v1.12.0.
     """
     return (
         bool(re.search(r"^\s*pull_request(_target)?:", text, re.M))
