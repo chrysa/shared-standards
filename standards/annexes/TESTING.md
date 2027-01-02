@@ -113,7 +113,7 @@ A regression test names the story or issue it pins (`sc-1234`, `#123`) in its na
 docstring, and carries the stack's regression marker — `@pytest.mark.regression` (registered
 in the repo's pytest configuration, so `-m regression` selects the suite) or a
 `describe("regression sc-1234 …")` block in Vitest. Each scenario has one line in
-`docs/tests/regression-tests.md` (story · symptom · test path). A regression test nobody can
+`tests/regression-tests.md` (story · symptom · test path). A regression test nobody can
 tie back to its defect is the first one deleted during a refactor.
 
 ### TS-013 — The regression test is seen failing before the fix
@@ -131,15 +131,16 @@ an opt-in marker, never `skip`/`xfail` without a linked issue that says when the
 They run on every PR to `develop` and `main` inside the required test check. Removing one
 requires the PR body to state why the defect can no longer occur (code path deleted, contract
 retired). The suite only grows: the `regression-gate` pre-push hook (`chrysa/pre-commit-tools`)
-and CI-042 block a coverage or test-count drop against the stored baseline.
+and CI-042 block a coverage or test-count drop against the stored baseline, in the repos that
+have one.
 
 ### TS-015 — Recorded outputs are reviewed, never re-recorded by CI
 
 Snapshot and golden-file tests (generators, CLIs, renderers, serialisers, generated views)
 commit their expected output. CI runs them read-only: an update flag in a CI job
 (`--snapshot-update`, `vitest -u`, `--force-regen`, an `UPDATE_GOLDEN`-style variable) is
-forbidden, because it turns every drift into a pass. Re-recording is a deliberate change,
-reviewed as a diff in its own PR. A snapshot that changes on every run (timestamps, ordering,
+forbidden, because it turns every drift into a pass. Re-recording is a deliberate change: the
+PR that alters the output carries the new recording, and the reviewer reads its diff. A snapshot that changes on every run (timestamps, ordering,
 absolute paths) is a TS-005 defect to fix, not a snapshot to update.
 
 ### TS-016 — Visual non-regression is declared per repo
