@@ -30,6 +30,7 @@ def github(tmp_path: Path) -> Path:
     """The .github folder of a repo that already has its own labels and an old reviewer list."""
     folder = tmp_path / "consumer" / ".github"
     folder.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", str(folder.parent)], check=True)  # the script skips anything else
     (folder / "auto_assign.yml").write_text(_OLD_REVIEWERS, encoding="utf-8")
     (folder / "labeler.yml").write_text("own-label: [src/**]\n", encoding="utf-8")
     return folder
