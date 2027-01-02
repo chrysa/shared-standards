@@ -14,7 +14,9 @@ canon change that is not regenerated, or a bash edit that re-implements renderin
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -105,3 +107,131 @@ def test_check_reports_drift_on_a_fresh_consumer(consumer: Path) -> None:
     # Nothing distributed yet → --check must flag drift (exit 1), never a false green.
     check = _run("--check", "--standards-only", str(consumer))
     assert check.returncode == 1
+
+
+# The per-repo Claude copies that --core-only leaves to the chrysa-standards plugin.
+_PLUGIN_COPIES = {
+    ".claude/skills": _ROOT / ".claude" / "skills",
+    ".claude/agents": _ROOT / "templates" / "claude" / "agents",
+    ".claude/commands": _ROOT / "templates" / "claude" / "commands",
+}
+# A plugin cannot ship workflows, and its wf-* commands run them: they travel in both modes.
+_WORKFLOWS = ".claude/workflows"
+_CLAUDE_COPIES = {**_PLUGIN_COPIES, _WORKFLOWS: _ROOT / "templates" / "claude" / "workflows"}
+_ASSETS_HOOK = "claude-assets-present"
+
+
+def _apply(*args: str) -> subprocess.CompletedProcess[str]:
+    """Layer 5 alone, without the CI files."""
+    script = _ROOT / "scripts" / "apply-repo-standard.sh"
+    return subprocess.run(
+        ["bash", str(script), "--no-ci", *args],
+        capture_output=True,
+        text=True,
+        cwd=_ROOT,
+        check=False,
+    )
+
+
+def test_core_only_skips_the_claude_copies(consumer: Path) -> None:
+    # --no-apply keeps the test off apply-repo-standard.sh (layer 5), as in the other tests.
+    result = _run("--core-only", "--no-apply", str(consumer))
+    assert result.returncode == 0, result.stderr
+    assert "skipped (--core-only)" in result.stdout
+    for rel in _PLUGIN_COPIES:
+        assert not (consumer / rel).exists(), f"{rel} copied despite --core-only"
+    workflows = {p.name for p in _CLAUDE_COPIES[_WORKFLOWS].glob("*.js")}
+    assert workflows and workflows <= {p.name for p in (consumer / _WORKFLOWS).iterdir()}
+
+    # The rules system and the other layers are still delivered.
+    claude = (consumer / "CLAUDE.md").read_text(encoding="utf-8")
+    assert _block_body(claude, "claude") == gav.emit("claude")
+    agents = (consumer / "AGENTS.md").read_text(encoding="utf-8")
+    assert _block_body(agents, "agents") == gav.emit("agents")
+    assert sorted(p.name for p in (consumer / "standards" / "rules").glob("*.md")) == sorted(
+        p.name for p in _RULES_SRC.glob("*.md")
+    )
+    assert (consumer / "opencode.json").read_bytes() == (
+        _ROOT / "templates" / "opencode.json"
+    ).read_bytes()
+    assert "chrysa:opencode-env:start" in (consumer / ".env.example").read_text(encoding="utf-8")
+
+    # The skipped copies are not drift for a core-only repo.
+    check = _run("--check", "--core-only", "--no-apply", str(consumer))
+    assert check.returncode == 0, check.stdout + check.stderr
+
+
+@pytest.mark.parametrize("existing", [None, "repos: []\n"], ids=["no-config", "own-config"])
+def test_core_only_never_installs_the_hook_that_needs_the_copies(
+    consumer: Path, existing: str | None
+) -> None:
+    # The hook fails on every commit when .claude/skills is empty: a repo served by the plugin
+    # would be unable to commit.
+    (consumer / ".git").mkdir()
+    config = consumer / ".pre-commit-config.yaml"
+    for args, installed in ((("--core-only",), False), ((), True)):
+        config.unlink(missing_ok=True)
+        if existing is not None:
+            config.write_text(existing, encoding="utf-8")
+        result = _apply(*args, str(consumer))
+        assert result.returncode == 0, result.stdout + result.stderr
+        text = config.read_text(encoding="utf-8")
+        assert (_ASSETS_HOOK in text) is installed, args
+        assert "claude-agent-frontmatter" in text, "only that hook is left out"
+        check = _apply("--check", *args, str(consumer))
+        assert "pre-commit drift" not in check.stdout, check.stdout + check.stderr
+
+
+_BASELINE = """repos:
+  - repo: https://example.invalid/hooks
+    rev: v1
+    hooks:
+      - id: claude-assets-present
+      - id: claude-agent-frontmatter
+"""
+
+
+def _merge(monkeypatch: pytest.MonkeyPatch, *args: str) -> int:
+    """Run ``scripts/pre-commit-merge.py`` in this process (its name is not importable)."""
+    spec = importlib.util.spec_from_file_location("pcm", _ROOT / "scripts" / "pre-commit-merge.py")
+    assert spec and spec.loader
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    monkeypatch.setattr(sys, "argv", ["pre-commit-merge.py", *args])
+    return module.main()
+
+
+@pytest.mark.parametrize(
+    "skip", [["--skip", _ASSETS_HOOK], [f"--skip={_ASSETS_HOOK}"]], ids=["space", "equals"]
+)
+def test_skip_leaves_one_baseline_hook_out(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, skip: list[str]
+) -> None:
+    baseline, target = tmp_path / "baseline.yaml", tmp_path / "target.yaml"
+    baseline.write_text(_BASELINE, encoding="utf-8")
+    target.write_text("repos: []\n", encoding="utf-8")
+    files = [str(baseline), str(target)]
+    assert _merge(monkeypatch, *files, "--check", *skip) == 1  # the other hook is missing
+    assert _merge(monkeypatch, *files, "--stacks", "python", *skip) == 0
+    text = target.read_text(encoding="utf-8")
+    assert "claude-agent-frontmatter" in text and _ASSETS_HOOK not in text
+    assert _merge(monkeypatch, *files, "--check", *skip) == 0
+    # Without --skip, or with an empty one, the whole baseline is required.
+    assert _merge(monkeypatch, *files, "--check", "--skip", "") == 1
+
+
+def test_default_run_still_copies_the_claude_assets(consumer: Path) -> None:
+    # Without --core-only nothing changes: every shared agent, command and workflow template
+    # lands as a byte-identical copy, and the shared skills are copied.
+    result = _run("--no-apply", str(consumer))
+    assert result.returncode == 0, result.stderr
+    assert "--core-only" not in result.stdout
+    for rel, src_dir in _CLAUDE_COPIES.items():
+        dest_dir = consumer / rel
+        assert dest_dir.is_dir(), f"{rel} missing from the default run"
+        if rel == ".claude/skills":
+            continue  # profile-scoped: only the skills tagged for this repo travel
+        for src in sorted(p for p in src_dir.rglob("*") if p.is_file()):
+            dest = dest_dir / src.relative_to(src_dir)
+            assert dest.read_bytes() == src.read_bytes(), f"{dest} diverged"
+    assert _run("--check", "--no-apply", str(consumer)).returncode == 0

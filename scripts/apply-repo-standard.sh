@@ -18,6 +18,8 @@
 #   bash apply-repo-standard.sh --all                # all status:dev repos in repos.yml
 #   bash apply-repo-standard.sh --dry-run <path>     # preview, no writes
 #   bash apply-repo-standard.sh --check <path>       # report pre-commit drift only
+#   bash apply-repo-standard.sh --core-only <path>   # repo served by the chrysa-standards plugin:
+#                                                    # no hook that requires a .claude/skills copy
 #
 # Exit: 0 ok · 1 error · 2 repo absent
 set -uo pipefail
@@ -34,6 +36,7 @@ DRY_RUN=false
 CHECK=false
 TARGET_ALL=false
 NO_CI=false
+CORE_ONLY=false
 TARGET_REPO=""
 
 for arg in "$@"; do
@@ -42,6 +45,7 @@ for arg in "$@"; do
         --check)   CHECK=true ;;
         --all)     TARGET_ALL=true ;;
         --no-ci)   NO_CI=true ;;
+        --core-only) CORE_ONLY=true ;;
         -h|--help) sed -n '2,30p' "$0" | sed 's/^# \?//'; exit 0 ;;
         *)         [[ -z "$TARGET_REPO" ]] && TARGET_REPO="$arg" ;;
     esac
@@ -260,13 +264,17 @@ merge_precommit() {
     local repo="$1" baseline="$STD_ROOT/.pre-commit-config.yaml"
     local target="$repo/.pre-commit-config.yaml"
     local stacks; stacks="$(detect_pc_stacks "$repo")"
+    # claude-assets-present fails on every commit when .claude/skills is empty, and the
+    # plugin leaves it empty.
+    local skip=""; $CORE_ONLY && skip="claude-assets-present"
     if [[ ! -f "$target" ]]; then
         deploy_file "$baseline" "$target"
+        [[ -n "$skip" && -f "$target" ]] && sed -i "/^ *- id: $skip\$/d" "$target"
         $DRY_RUN || info "stacks=$stacks · trim non-applicable blocks from copied baseline"
         return
     fi
     if $CHECK; then
-        if python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --check --stacks "$stacks"; then
+        if python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --check --stacks "$stacks" --skip "$skip"; then
             ok "pre-commit §8 compliant (stacks=$stacks)"
         else
             warn "pre-commit drift (stacks=$stacks, see above)"
@@ -274,12 +282,12 @@ merge_precommit() {
         return
     fi
     if $DRY_RUN; then
-        python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --check --stacks "$stacks" \
+        python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --check --stacks "$stacks" --skip "$skip" \
             && info "[dry-run] pre-commit already compliant (stacks=$stacks)" \
             || info "[dry-run] would merge missing baseline hooks (stacks=$stacks)"
         return
     fi
-    python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --stacks "$stacks" && ok "pre-commit merged (stacks=$stacks)"
+    python3 "$SCRIPT_DIR/pre-commit-merge.py" "$baseline" "$target" --stacks "$stacks" --skip "$skip" && ok "pre-commit merged (stacks=$stacks)"
 }
 
 # Ruff's config is per-pyproject and cannot be copied (the standard forbids

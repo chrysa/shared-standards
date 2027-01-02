@@ -11,9 +11,10 @@ the selected groups (and ALWAYS) are ignored for both --check and merge. Hooks f
 repos not governed by HOOK_GROUPS (pre-commit-hooks, gitleaks, conventional,
 markdownlint) are always enforced.
 
-Usage: pre-commit-merge.py <baseline.yaml> <target.yaml> [--check] [--stacks python,docker]
+Usage: pre-commit-merge.py <baseline.yaml> <target.yaml> [--check] [--stacks python,docker] [--skip id]
   --check  : exit 1 if the target is missing any enforced baseline repo/hook (no write).
   --stacks : comma list of python,docker,jsts,react,fastapi (default: all).
+  --skip   : comma list of baseline hook ids this repo must not receive (default: none).
 Exit: 0 ok / 1 drift (with --check) or error.
 """
 
@@ -725,17 +726,32 @@ def report_kept_deprecated(target: dict, can_prune: PrunePolicy) -> None:
         )
 
 
-def parse_stacks(argv: list[str]) -> set[str]:
+def parse_list(argv: list[str], flag: str) -> set[str] | None:
+    """The comma list given to ``flag``, or None when the flag is absent."""
     for i, a in enumerate(argv):
-        if a == "--stacks" and i + 1 < len(argv):
+        if a == flag and i + 1 < len(argv):
             return {s.strip() for s in argv[i + 1].split(",") if s.strip()}
-        if a.startswith("--stacks="):
+        if a.startswith(f"{flag}="):
             return {s.strip() for s in a.split("=", 1)[1].split(",") if s.strip()}
-    return set(HOOK_GROUPS)  # default: enforce everything (back-compat)
+    return None
+
+
+def parse_stacks(argv: list[str]) -> set[str]:
+    stacks = parse_list(argv, "--stacks")
+    return set(HOOK_GROUPS) if stacks is None else stacks  # absent: enforce everything
+
+
+def drop_hooks(baseline: dict, skipped: set[str]) -> None:
+    """Take the ``--skip`` hooks out of the baseline, so they are neither required nor added."""
+    for repo in baseline.get("repos", []):
+        hooks = repo.get("hooks", [])
+        for index in reversed(range(len(hooks))):
+            if hooks[index].get("id") in skipped:
+                del hooks[index]
 
 
 def main() -> int:
-    flag_vals = {"--stacks"}
+    flag_vals = {"--stacks", "--skip"}
     positional: list[str] = []
     skip = False
     for i, a in enumerate(sys.argv[1:]):
@@ -761,6 +777,7 @@ def main() -> int:
         configure_indent(decide_offset(target_text))
         configure_document_start(target_text)
     baseline, target = load(baseline_path), load(target_path)
+    drop_hooks(baseline, parse_list(sys.argv[1:], "--skip") or set())
     can_prune = replacement_policy(target_path.resolve().parent, baseline, target)
     report_kept_deprecated(target, can_prune)
 
