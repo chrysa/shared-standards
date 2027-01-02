@@ -152,6 +152,7 @@ Shared GitHub Copilot instructions, generic workflows, templates, and Claude Cod
     feature.js
     fleet-sweep.js
     pr-review.js
+.cliffignore
 .codex/
   rules/
     prism-ai-lint.rules
@@ -422,7 +423,6 @@ scripts/
   apply-security-gate.sh
   audit-branch-policy.sh
   audit-canonical-conformance.sh
-  audit-changelog.sh
   audit-design-conformance.sh
   audit-docker-compliance.sh
   audit-main.sh
@@ -718,7 +718,6 @@ tests/
     test_scanner.py
   scripts/
     __init__.py
-    test_audit_changelog.py
     test_ci_action_pinning.py
     test_claude_plugin_manifest.py
     test_distribute_standards.py

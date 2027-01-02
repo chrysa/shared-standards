@@ -38,5 +38,28 @@
 
 ```
 ## [Unreleased]
-<!-- Changes since last release will appear here after running: git cliff -->
+### Bug Fixes
+- **web:** Align @vitest/coverage-v8 with vitest 4 (#540)
+- **audit:** --fresh origin-accurate mode for makefile conformance audit (#555)
+- **audit:** Archetype-exempt config/native repos in makefile conformance (#556)
+- **opencode:** Drop stray _tag from distributed template (#572)
+- **repos:** Mark catalog + server as migrated (#574)
+- **docker:** Native language-agnostic healthchecks (CT-004) (#584)
+- **context-files:** Make generated handover.md markdownlint-clean (#590)
+- Regenerate CLAUDE.md agent view and llms-full.txt from the canon (#606)
+- Forbid assistant session-link trailers in commit guidance (#607)
+- **templates:** Grant the open-source PR link caller read access to issues and PRs [sc-5277] (#616)
+- **quality-gate:** Count only unacknowledged secrets and ignore stale coverage reports [sc-5280] (#622)
+- **quality-gate:** Stop scanning .secrets.baseline and fail closed on malformed findings [sc-5284] (#624)
+- **setup:** Install the Apache-only rtk-oss edition and verify its checksum [sc-5379] (#628)
+- **templates:** Drop the daily schedule from pr-dependencies [sc-5298] (#627)
+- **quality-gate:** Exit 2 when verify has no baseline instead of 0 (#637)
+- **pre-commit:** Anchor the test excludes on any path depth (#346)
+- **quality-gate:** Count ruff "Found N error(s)" in the Lint metric (#697)
+- **ci:** Accept version tags for official actions/* in CI-010 (#700)
+- **scripts:** Stop bypassing git hooks in fleet apply scripts (#690)
+### CI
+- Distribute enforce-shortcut-link caller to the fleet (#542)
+- Accept a linked GitHub issue in the PR link gate (open-source repo) [sc-5278] (#618)
+- **sonar:** Migrate to sonarqube-scan-action v6.0.0 (#687)
 ```
