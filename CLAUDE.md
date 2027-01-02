@@ -224,6 +224,7 @@ Follow the /cli skill.
 - A session is secured and it expires
 - Every form is a hostile input surface — validate on the server, always
 - Security scanning is a gate, not an afterthought — it runs in pre-commit and in CI
+- Every project owns its own scope and its own credentials — nothing is shared across projects
 
 ### Code quality & anti-patterns · `standards/rules/code-quality.md`
 - No hardcoded constants

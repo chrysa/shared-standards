@@ -58,6 +58,7 @@ rules:
   "Every external server the service talks to is addressed through the environment \u2014 never hardcoded": architecture
   "Every form is a hostile input surface \u2014 validate on the server, always": security
   Every product that is operated ships a management backoffice: product
+  "Every project owns its own scope and its own credentials \u2014 nothing is shared across projects": security
   Every repo declares its profile and DDD level: architecture
   Every repo ships generated context files: docs
   "Every site is usable by the majority of disabilities \u2014 not only the screen-reader case": accessibility
