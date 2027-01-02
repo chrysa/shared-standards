@@ -141,8 +141,11 @@ def main() -> None:
     ensure_simple_repo(
         repos,
         "https://github.com/hadolint/hadolint",
-        "v2.13.1-beta",
-        {"id": "hadolint-docker"},
+        "v2.15.1",
+        {
+            "id": "hadolint-docker",
+            "entry": "ghcr.io/hadolint/hadolint:v2.15.1 hadolint",
+        },
         changed,
         "hadolint",
     )

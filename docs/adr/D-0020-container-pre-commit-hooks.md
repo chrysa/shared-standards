@@ -15,10 +15,11 @@ in `chrysa/pre-commit-tools`. The reason was sound: a commit must never depend o
 image or a running stack, and the fleet gate must install with `pipx install pre-commit` alone.
 
 The owner decided on 2026-08-29 to stop forbidding Docker in pre-commit hooks and to record it in
-an ADR and in the standard. The decision stayed unapplied: the canon still said "forbidden", and
-no repo used a container hook (0 of 90 `.pre-commit-config.yaml` read on 2026-11-04). Repos that
-want their hooks in containers were therefore in breach of the canon. The owner
-confirmed the choice on 2026-11-08: allowed, not required.
+an ADR and in the standard. The decision stayed unapplied: the canon still said "forbidden", while
+a few repos already ran `hadolint-docker`, a container hook. The shared baseline ships that hook
+too since 2026-12-31 (#698), in place of `dockerfile-no-latest`. Every repo that takes the baseline
+is therefore in breach of the canon. The owner confirmed the choice on 2026-11-08: allowed, not
+required.
 
 Two different things were bundled under the ban:
 
@@ -42,8 +43,10 @@ and pre-commit.
 - Driving the project's stack from a hook stays **forbidden**: no `docker compose run`, no dev
   image, no running service or database in a hook. A check that needs the project image still
   degrades on the host and runs for real in CI.
-- A repo that adopts a container hook needs the Docker daemon to commit and says so in its
-  `CONTRIBUTING.md`.
+- A commit that triggers a container hook needs the Docker daemon. The repo says so in its
+  `CONTRIBUTING.md`, with the files concerned.
+- The baseline has one container hook, `hadolint-docker`. It starts only when a Dockerfile is in
+  the commit, and its image is pinned to the version of the hook.
 - In `chrysa/pre-commit-tools`, the **default set** stays native. A container hook is published
   under its own id, opt-in per repo, never added to the default set and never the only form of a
   check that has a native one. A `docker` / `docker compose` call inside a hook entrypoint stays
@@ -87,7 +90,10 @@ kill-test signal.
   the new rule; nothing changes for repos that keep native hooks.
 - Reviewers check a container hook for: pinned image, no compose, CI counterpart, Docker
   requirement documented.
-- `chrysa/pre-commit-tools` may publish opt-in container hooks; its default set and the fleet
-  distribution are unchanged.
+- `chrysa/pre-commit-tools` may publish opt-in container hooks; its default set is unchanged.
+- The upstream `hadolint-docker` hook names its image without a tag, which means `:latest`. The
+  baseline and the security gate script now pin it. A distribution does not change a hook that a
+  repo already has: the pin is added by hand there.
+- In this repo, CI runs the same image on the same files.
 - Rollback: revert this ADR and the canon change; repos that adopted a container hook move it to
   a CI job.

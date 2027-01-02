@@ -22,6 +22,8 @@ make install
 3. **Commit** using [Conventional Commits](https://www.conventionalcommits.org/):
    `type(scope): subject` (allowed types: feat, fix, docs, style, refactor, test,
    chore, perf, revert, ci). Commit messages are linted via `conventional-pre-commit`.
+   Docker must be running to commit a Dockerfile, because `hadolint` checks it in a container.
+   No other commit needs Docker.
 4. **Verify** before pushing, then open a PR against `main`.
 5. **Link** the PR. On a public open-source repo: open an issue first, or reference an
    existing one (`#123`, `closes #123`) in your PR — a Shortcut story is not required

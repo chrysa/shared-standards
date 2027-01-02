@@ -147,8 +147,8 @@ and CI invokes `pre-commit`, not `make`.
     caller's uid) — **never** `docker compose run`, never the project's dev stack, a running
     service or a database;
   - has its counterpart in CI like any other hook (`CI-036`).
-  Docker is already one of the three sanctioned host tools (*container-runtime policy*): a repo
-  that adopts a container hook needs the daemon to commit, and says so in its
+  Docker is already one of the three sanctioned host tools (*container-runtime policy*): a commit
+  that triggers a container hook needs the daemon, and the repo says so in its
   `CONTRIBUTING.md`. A check that genuinely needs the **project** image (Django settings, a
   DB) still **degrades gracefully on the host**: it probes for the tool and skips with a
   message when absent
@@ -156,7 +156,8 @@ and CI invokes `pre-commit`, not `make`.
   it does **not** spin up the project's containers. Container-side enforcement is CI's job
   **and is mandatory**: a check skipped on the host **and** absent from CI is not a gate — it
   runs nowhere (`CI-036`). Native hooks never block on the Docker daemon being up; container
-  hooks do, by design, and only in the repos that chose them. This does not contradict the
+  hooks do, by design. The baseline has one, `hadolint-docker`, which starts only when a
+  Dockerfile is in the commit; any other is the repo's own choice. This does not contradict the
   container-runtime policy — the *application* runs in a container; the *commit gate*, like
   git, is a host tool that may start a throwaway container for one check.
 - **Two stages, two scopes — do not mix them:**
